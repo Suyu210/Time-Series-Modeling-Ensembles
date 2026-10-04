@@ -1,6 +1,6 @@
 # From model assumptions to implemented algorithms
 
-The six models test different restrictions on the relation between historical observations and future price. They are standard methods implemented through established libraries. The project-specific work is their data alignment, bounded selection procedures, target comparison, diagnostic outputs, and heuristic combination.
+The six models approach the same observed series with different assumptions. ARIMA and Prophet extrapolate time structure; the tree models relate tomorrow's close to a snapshot of historical features; LSTM and Transformer summarize a 20-day window. Their failures help motivate the target comparison and the later combination of predictions. The sections below connect each assumption to the algorithm actually run, its diagnostics, and the conditions under which its result can be compared with the others.
 
 ## Historical information as features
 
@@ -21,11 +21,12 @@ EMAs use `adjust=False` and require their stated warm-up length. RSI returns 100
 
 For the lag operator $B$, ARIMA has the form
 
-$$
+```math
 \phi(B)(1-B)^dP_t=c+\theta(B)\varepsilon_t.
-$$
-
+```
 The differencing order $d$ controls the level transformation; $p$ and $q$ control autoregressive and moving-average orders. The code records an Augmented Dickey–Fuller diagnostic on training closes, but selects the order by validation MSE. Its default grid is $p=0,\ldots,3$, $d=0,1$, and $q=0,1,2$, excluding $(0,0,0)$: 23 candidates. AIC/BIC are logged rather than used as the selection criterion. Stationarity and invertibility enforcement are disabled during numerical fitting, so the ADF label is not a proof of model validity. See the [implementation](../src/stock_predictor/phase_02_statistical_models/models.py) and [statsmodels ARIMA reference](https://www.statsmodels.org/stable/generated/statsmodels.tsa.arima.model.ARIMA.html).
+
+The [recorded ADF diagnostics](../reports/tables/historical_adf_diagnostics.csv) include the statistic, p-value, selected lag, and number of observations for both history lengths. They describe the training series used in each run, alongside the separate validation-based order selection.
 
 Each candidate is fitted to training closes and predicts the full validation block. The selected order is refitted on training plus validation closes and predicts the full test block. It is not updated with newly observed test closes. If every candidate fails, an explicitly named `arima_fallback` uses the last observed value; this fallback is not an ARIMA fit.
 
@@ -43,7 +44,7 @@ XGBoost forms an additive tree model, conventionally written $f_B(x)=f_0(x)+\sum
 
 Both methods output feature importance and parameter-search tables. Importance describes the fitted model's allocation of splits/fit, not causal importance or a stable economic mechanism.
 
-### PCA is a diagnostic, not a forecasting branch
+### What PCA says about the feature space
 
 The code standardizes training features and fits PCA on them alone. It records eigenvalue-based explained-variance fractions and their cumulative sum, with at most `min(training_rows, feature_count)` components. High explained variance indicates redundant directions in the input representation; it does not establish predictive usefulness. Neither tree nor deep model uses the PCA coordinates by default. This retains the interpretable original features and avoids asserting a dimensionality-reduction benefit that was not tested. See [PCA reference](https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html).
 
@@ -53,21 +54,21 @@ For a target on day $t+1$, the deep models receive the preceding $L=20$ feature 
 
 Feature means and standard deviations are fitted only on flattened *training windows*. Consequently, an observation appearing in several overlapping training windows contributes several times to those statistics. The target scaler is also fitted on training targets alone. The original chronological split is never randomized; training batches are shuffled only within the already constructed training set.
 
+The [target-scaling table](../reports/tables/historical_target_scalers.csv) records the training-target mean and scale for the price and log-return variants. These values connect the reported scaled training losses to the target representation actually learned.
+
 The LSTM family originates in [Hochreiter and Schmidhuber, *Long Short-Term Memory*](https://www.bioinf.jku.at/publications/older/2604.pdf). The implementation here uses PyTorch's LSTM, which propagates a cell state and hidden state. Its gate-controlled update has the form
 
-$$
+```math
 c_j=f_j\odot c_{j-1}+i_j\odot g_j,
 \qquad h_j=o_j\odot\tanh(c_j),
-$$
-
+```
 where input/forget/output gates are sigmoid functions of the current input and previous hidden state, and $g_j$ is a candidate update. The model uses one layer with hidden width 32 by default, followed by LayerNorm and a scalar linear head on the last window position. Each window is processed separately; there is no persistent state carried across all evaluation dates.
 
 The Transformer projects each feature vector to width 32, adds a learned positional embedding, and uses one encoder layer with four heads, a width-64 feedforward layer, GELU, and dropout 0.1. A LayerNorm/linear head reads the last position. Scaled dot-product attention is
 
-$$
-\operatorname{Attention}(Q,K,V)=\operatorname{softmax}(QK^\top/\sqrt{d_k})V.
-$$
-
+```math
+\mathrm{Attention}(Q,K,V)=\mathrm{softmax}(QK^\top/\sqrt{d_k})V.
+```
 All positions belong to a fully observed historical window, so bidirectional attention inside that window does not reveal the future target. The architecture uses the attention mechanism introduced by [Vaswani et al., *Attention Is All You Need*](https://arxiv.org/abs/1706.03762); it is a small encoder for numerical observations, not a pretrained language model.
 
 Both models use Adam, scaled-target MSE, learning rate 0.001, batch size 16, at most 120 epochs, and validation early stopping with patience 20. The best validation state is restored. Unlike P2/P3, P4 does not then refit on train plus validation. `price` and `log_return` are alternative target modes; return predictions are reconstructed using the last *observed* close. [Data construction](../src/stock_predictor/phase_04_deep_learning/data.py) and [models](../src/stock_predictor/phase_04_deep_learning/models.py) specify this behavior.
@@ -80,11 +81,10 @@ P5 aligns the six model outputs by target date, split, and symbol and checks com
 
 For validation MAE $E_i$ and $\epsilon=10^{-8}$, the static rule uses
 
-$$
+```math
 w_i^{(0)}=\frac{1/(E_i+\epsilon)}{\sum_j1/(E_j+\epsilon)},
 \qquad \hat P^{base}=\sum_iw_i^{(0)}\hat P_i.
-$$
-
+```
 These weights express a heuristic preference for lower validation error. They ignore the covariance of errors and do not solve the joint-risk objective in the formulation. They may dilute the best expert. Their validation scores are calibration results, since the same validation labels determine the weights.
 
 The conditional rule has four steps:
@@ -98,11 +98,11 @@ The optional growth-repricing overlay is a supplied hypothesis, not a learned st
 
 The `enhanced_fusion` label denotes this conditional rule. Its trend-residual expression is algebraically the normalized weighted average derived in [the formulation](02_formulation.md). No true residual targets are fitted.
 
-### Historical and public calibration paths
+### Choosing weights without using the test answer
 
-The archived enhanced run joined one-year/five-year **test-derived** error summaries into model profiles, then used them to choose weights for that same test interval. Its outcomes are retrospective development results. The public default, `profile_mode="validation_only"`, excludes those summaries; `--profile-mode retrospective_test_informed` explicitly preserves the old path for diagnostic reconstruction. Profile mode and information protocol accompany new outputs.
+The historical enhanced run joined one-year/five-year **test-derived** error summaries into model profiles, then used them to choose weights for that same test interval. Its outcomes describe retrospective development behavior. The default, `profile_mode="validation_only"`, excludes those summaries; `--profile-mode retrospective_test_informed` reconstructs the test-informed calculation. Profile mode and information protocol accompany new outputs.
 
-Removing that runtime dependency does not erase the fact that the heuristics were designed during the historical study. A synthetic end-to-end run tests the implementation; a genuinely new, untouched market window would still be needed to test future forecast improvement.
+The heuristics themselves were developed during the historical study. A synthetic end-to-end run can verify the revised calculation, while testing forecast improvement requires an untouched market window after the rules have been fixed.
 
 ## Selection and resource tradeoffs
 
@@ -114,6 +114,23 @@ Removing that runtime dependency does not erase the fact that the heuristics wer
 | Return target with price reconstruction | Separates known level and unknown relative change | Needs daily no-change and direct-target controls |
 | Static weights plus explicit heuristic routing | Auditable on a small calibration sample instead of learned stacking/gating | Rules may overfit; compare on new windows before increasing complexity |
 | Read saved expert predictions | Supports fair inspection and low incremental fusion cost | Does not measure the cost of training/serving all experts end to end |
+
+### Alternatives considered for fusion
+
+The fusion design draws on a broader question in forecasting: how should a model's role change with the structure of the input series? The papers below provide several answers. The connections to TSME are design interpretations; none of these architectures was reproduced or compared experimentally here.
+
+| Direction and source | Connection to this study | Reason for the narrower implementation |
+|---|---|---|
+| Multiscale decomposition and prediction: [TimeMixer](https://arxiv.org/abs/2405.14616) | Separate slow trend and local variation, and ask whether predictors offer complementary errors | A new forecasting architecture would change the six-model comparison. TSME uses Prophet as a reference in descriptors and contributions; its normalized trend-residual expression remains an ordinary weighted average. |
+| Expert specialization and sparse routing: [MoE survey](https://arxiv.org/abs/2407.06204), [Time-MoE](https://arxiv.org/abs/2409.16040), [Moirai-MoE](https://arxiv.org/abs/2410.10469) | Make expert weights depend on the input instead of assigning a permanent role by model name | A learned router would need more calibration evidence than 37 days. P5 combines already computed forecasts, so it does not obtain the sparse-inference savings of activating only part of a model. |
+| Routing from temporal descriptors: [AME-TS](https://arxiv.org/abs/2605.25166) | Relate weights to observable trend, variation, price position, and disagreement | Moving-average spread, volatility, and disagreement are practical descriptors, not calibrated forecastability estimates. Sparsity is not a useful primary descriptor for this continuously valued price series; weekly effects remain secondary. |
+| Adaptive fusion of heterogeneous models: [TimeFuse](https://arxiv.org/abs/2505.18442) | Use input meta-features to vary the mixture across forecast dates | TimeFuse learns fusion weights and can train across datasets. TSME has one stock and a small calibration window, so it uses explicit rules whose generalization remains to be tested. |
+| Learning a combination of combinations: [Multi-layer Stack Ensembles for Time Series Forecasting](https://arxiv.org/abs/2511.15350) | Compare a simple weighting rule with a richer fusion rule, rather than assume complexity pays off | A learned stacker would need chronological out-of-fold predictions and a separate final test. The current study has no multi-layer stacker experiment. |
+| Pretrained forecasting: [Chronos](https://arxiv.org/abs/2403.07815) | Examine whether learning from diverse series can help on a new series | Adding a pretrained model would introduce a new expert and training-data assumptions. The present fusion uses the six fitted models; the one-year/five-year comparison does not establish a cross-domain pretraining benefit. |
+
+Clustering and hidden-state models were also considered for scenario construction. Cluster labels may change meaning between fits, while an HMM adds state-estimation and tuning choices to a small sample. Observable rule-based descriptors make each weight adjustment easier to inspect. This is a tradeoff in complexity and interpretation, not evidence that the chosen rules outperform clustering, HMMs, or learned gates. A useful next comparison would fix all candidate rules on earlier rolling predictions before evaluating them on untouched dates.
+
+### Where computation is spent
 
 For $n$ samples, $d$ features, window length $L$, hidden width $h$, encoder width $m$, feedforward width $f$, and $B$ trees, useful *structural* costs are:
 

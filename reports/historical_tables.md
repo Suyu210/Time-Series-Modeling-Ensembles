@@ -2,7 +2,7 @@
 
 All tables below are derived archived outputs; none are newly trained market results. Numeric values are preserved. Fields ending in `_change_pct` store fractional changes. Missing grid-search values can represent failed or inapplicable candidates; they are not silently imputed. Routing tables with test-derived profiles are retained as retrospective diagnostic evidence. See [results and limitations](README.md).
 
-Validation targets: 2026-03-12–2026-05-04 (37); test targets: 2026-05-05–2026-06-30 (39). Training row counts are before warm-up: one-year176, five-year1178. Training histories have epoch rows, not target-date rows.
+Validation targets: 2026-03-12–2026-05-04 (37); test targets: 2026-05-05–2026-06-30 (39). Training row counts are before warm-up: one-year 176, five-year 1178. Training histories have epoch rows, not target-date rows.
 
 | Dataset | Table | Rows |
 |---|---|---:|
@@ -51,3 +51,16 @@ Validation targets: 2026-03-12–2026-05-04 (37); test targets: 2026-05-05–202
 | `nvda_1y_baseline` | [NVDA_fusion_weights.csv](tables/historical/phase_05_comparison_fusion/NVDA_fusion_weights.csv) | 456 |
 | `cross_snapshot_1y_vs_5y` | [NVDA_1y_vs_5y_model_comparison.csv](tables/historical/sample_enhancement/NVDA_1y_vs_5y_model_comparison.csv) | 6 |
 | `cross_snapshot_1y_vs_5y` | [NVDA_1y_vs_5y_split_comparison.csv](tables/historical/sample_enhancement/NVDA_1y_vs_5y_split_comparison.csv) | 6 |
+
+## Diagnostics from the experiment reports
+
+These four supplements retain numerical observations originally embedded in report text. They use the same historical snapshots as the tables above.
+
+| Diagnostic | Records | Contents |
+|---|---:|---|
+| [ADF tests](tables/historical_adf_diagnostics.csv) | 2 | Training window, statistic, p-value, lag count, selected order and validation MSE |
+| [Target standardization](tables/historical_target_scalers.csv) | 6 | Per-model mean/scale, target representation and sequence configuration |
+| [Snapshot quality](tables/historical_data_quality.csv) | 2 | Base-field missingness, duplicates and contract errors |
+| [Feature warm-up](tables/historical_feature_warmup.csv) | 24 | Initial missing rows for each indicator in both snapshots |
+
+Additional comparisons: [price versus return](tables/target_comparison.csv), [persistence](tables/naive_baseline.csv), [tree target support](tables/tree_target_support.csv), and [posthoc tree intervals](tables/tree_posthoc_intervals.csv).

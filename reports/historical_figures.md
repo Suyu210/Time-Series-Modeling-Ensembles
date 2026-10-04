@@ -1,345 +1,352 @@
-# Historical figure catalogue
+# Historical figure gallery
 
-These 55 figures retain the complete diagnostic families of the archived experiments. They are historical observations, not new training results. Figure text retains the original phase identifiers to match the code. See [interpretation and limitations](README.md) before comparing scores.
+The 55 figures below follow the experiments from single models to target changes and ensemble diagnostics. All NVDA test curves cover **5 May–30 June 2026 (39 targets)**; validation covers **12 March–4 May 2026 (37 targets)**. [Results](README.md) provide numerical comparisons and [tables](historical_tables.md) provide exact values.
 
-All NVDA test curves cover **2026-05-05–2026-06-30 (39 target dates)**. Validation summaries cover **2026-03-12–2026-05-04 (37 targets)**. Training curves use the corresponding training/validation windows below. Dates are snapshot metadata, not a claim of current market conditions.
+The one-year snapshot has 176/37/39 processed train/validation/test rows; the five-year snapshot has 1178/37/39. These counts precede feature warm-up. Both snapshots use the same split dates, but disagree on the final close. Statistical models forecast a held-out block; trees and sequence models observe daily input history. Those protocol differences remain part of every cross-family comparison.
 
-- One-year snapshot: 176/37/39 train/validation/test rows.
-- Five-year snapshot: 1178/37/39 rows, with the same split dates but a different final-day close.
-- `nvda_5y_price_target`: five-year deep price-target control.
-- `nvda_5y_enhanced`: five-year history; deep networks use log-return targets.
-- P2 forecasts a block; P3/P4 consume observed daily history. P5 mixes these experts.
-- P5 enhanced fusion is retrospective: test-derived summaries influenced routing. Its strategy plots are not independent investment-performance evidence.
-- Sample-expansion P4 plots also change the target; they do not isolate training-history length.
+- [Trend and temporal dependence](#trend-and-temporal-dependence)
+- [Nonlinear features and extrapolation](#nonlinear-features-and-extrapolation)
+- [Sequence models and target representation](#sequence-models-and-target-representation)
+- [Combining expert forecasts](#combining-expert-forecasts)
+- [Extending the training history](#extending-the-training-history)
 
-## Figure index
+## Trend and temporal dependence
 
-### phase 02 statistical models/nvda 5y enhanced/NVDA phase 02 actual vs predicted.png
+### Observed prices and forecasts — One-year history
 
-**Dataset:** `nvda_5y_enhanced`. Observed and predicted close (USD); inspect level bias and lag, subject to the protocol caveats above.
+Closing price and model predictions in USD. Persistent gaps reveal level bias that an aggregate error score can hide.
 
-![NVDA phase 02 actual vs predicted](figures/historical/phase_02_statistical_models/nvda_5y_enhanced/NVDA_phase_02_actual_vs_predicted.png)
+![Observed prices and forecasts, One-year history](figures/historical/phase_02_statistical_models/NVDA_phase_02_actual_vs_predicted.png)
 
-### phase 02 statistical models/nvda 5y enhanced/NVDA phase 02 arima order search.png
+### Choosing the ARIMA order — One-year history
 
-**Dataset:** `nvda_5y_enhanced`. Archived diagnostic result; interpret with its named axes and the split/protocol conditions above.
+Validation errors across the bounded order grid. Order selection uses validation MSE; the ADF result is a separate training diagnostic.
 
-![NVDA phase 02 arima order search](figures/historical/phase_02_statistical_models/nvda_5y_enhanced/NVDA_phase_02_arima_order_search.png)
+![Choosing the ARIMA order, One-year history](figures/historical/phase_02_statistical_models/NVDA_phase_02_arima_order_search.png)
 
-### phase 02 statistical models/nvda 5y enhanced/NVDA phase 02 metric comparison.png
+### Error, fit, and direction — One-year history
 
-**Dataset:** `nvda_5y_enhanced`. Error/fit or directional metrics for the indicated snapshot; metric winners need not agree.
+Metrics summarize different properties of the same predictions. A low price error need not imply correct daily direction.
 
-![NVDA phase 02 metric comparison](figures/historical/phase_02_statistical_models/nvda_5y_enhanced/NVDA_phase_02_metric_comparison.png)
+![Error, fit, and direction, One-year history](figures/historical/phase_02_statistical_models/NVDA_phase_02_metric_comparison.png)
 
-### phase 02 statistical models/nvda 5y enhanced/NVDA phase 02 prophet components.png
+### Prophet trend and weekly pattern — One-year history
 
-**Dataset:** `nvda_5y_enhanced`. Additive Prophet trend/weekly components; no independently supplied holiday or event effects.
+Fitted additive components. The model includes weekly seasonality, with no independently supplied holiday or event effects.
 
-![NVDA phase 02 prophet components](figures/historical/phase_02_statistical_models/nvda_5y_enhanced/NVDA_phase_02_prophet_components.png)
+![Prophet trend and weekly pattern, One-year history](figures/historical/phase_02_statistical_models/NVDA_phase_02_prophet_components.png)
 
-### phase 02 statistical models/nvda 5y enhanced/NVDA phase 02 residuals.png
+### When forecasts miss — One-year history
 
-**Dataset:** `nvda_5y_enhanced`. Prediction errors (USD); inspect systematic underprediction rather than only average fit.
+Residual size and sign show when forecasts lag the observed level; a sustained sign indicates systematic bias.
 
-![NVDA phase 02 residuals](figures/historical/phase_02_statistical_models/nvda_5y_enhanced/NVDA_phase_02_residuals.png)
+![When forecasts miss, One-year history](figures/historical/phase_02_statistical_models/NVDA_phase_02_residuals.png)
 
-### phase 02 statistical models/NVDA phase 02 actual vs predicted.png
+### Observed prices and forecasts — Five-year history
 
-**Dataset:** `nvda_1y_baseline`. Observed and predicted close (USD); inspect level bias and lag, subject to the protocol caveats above.
+Closing price and model predictions in USD. Persistent gaps reveal level bias that an aggregate error score can hide.
 
-![NVDA phase 02 actual vs predicted](figures/historical/phase_02_statistical_models/NVDA_phase_02_actual_vs_predicted.png)
+![Observed prices and forecasts, Five-year history](figures/historical/phase_02_statistical_models/nvda_5y_enhanced/NVDA_phase_02_actual_vs_predicted.png)
 
-### phase 02 statistical models/NVDA phase 02 arima order search.png
+### Choosing the ARIMA order — Five-year history
 
-**Dataset:** `nvda_1y_baseline`. Archived diagnostic result; interpret with its named axes and the split/protocol conditions above.
+Validation errors across the bounded order grid. Order selection uses validation MSE; the ADF result is a separate training diagnostic.
 
-![NVDA phase 02 arima order search](figures/historical/phase_02_statistical_models/NVDA_phase_02_arima_order_search.png)
+![Choosing the ARIMA order, Five-year history](figures/historical/phase_02_statistical_models/nvda_5y_enhanced/NVDA_phase_02_arima_order_search.png)
 
-### phase 02 statistical models/NVDA phase 02 metric comparison.png
+### Error, fit, and direction — Five-year history
 
-**Dataset:** `nvda_1y_baseline`. Error/fit or directional metrics for the indicated snapshot; metric winners need not agree.
+Metrics summarize different properties of the same predictions. A low price error need not imply correct daily direction.
 
-![NVDA phase 02 metric comparison](figures/historical/phase_02_statistical_models/NVDA_phase_02_metric_comparison.png)
+![Error, fit, and direction, Five-year history](figures/historical/phase_02_statistical_models/nvda_5y_enhanced/NVDA_phase_02_metric_comparison.png)
 
-### phase 02 statistical models/NVDA phase 02 prophet components.png
+### Prophet trend and weekly pattern — Five-year history
 
-**Dataset:** `nvda_1y_baseline`. Additive Prophet trend/weekly components; no independently supplied holiday or event effects.
+Fitted additive components. The model includes weekly seasonality, with no independently supplied holiday or event effects.
 
-![NVDA phase 02 prophet components](figures/historical/phase_02_statistical_models/NVDA_phase_02_prophet_components.png)
+![Prophet trend and weekly pattern, Five-year history](figures/historical/phase_02_statistical_models/nvda_5y_enhanced/NVDA_phase_02_prophet_components.png)
 
-### phase 02 statistical models/NVDA phase 02 residuals.png
+### When forecasts miss — Five-year history
 
-**Dataset:** `nvda_1y_baseline`. Prediction errors (USD); inspect systematic underprediction rather than only average fit.
+Residual size and sign show when forecasts lag the observed level; a sustained sign indicates systematic bias.
 
-![NVDA phase 02 residuals](figures/historical/phase_02_statistical_models/NVDA_phase_02_residuals.png)
+![When forecasts miss, Five-year history](figures/historical/phase_02_statistical_models/nvda_5y_enhanced/NVDA_phase_02_residuals.png)
 
-### phase 03 machine learning/nvda 5y enhanced/NVDA phase 03 actual vs predicted.png
+## Nonlinear features and extrapolation
 
-**Dataset:** `nvda_5y_enhanced`. Observed and predicted close (USD); inspect level bias and lag, subject to the protocol caveats above.
+### Observed prices and forecasts — One-year history
 
-![NVDA phase 03 actual vs predicted](figures/historical/phase_03_machine_learning/nvda_5y_enhanced/NVDA_phase_03_actual_vs_predicted.png)
+Closing price and model predictions in USD. Persistent gaps reveal level bias that an aggregate error score can hide.
 
-### phase 03 machine learning/nvda 5y enhanced/NVDA phase 03 feature importance.png
+![Observed prices and forecasts, One-year history](figures/historical/phase_03_machine_learning/NVDA_phase_03_actual_vs_predicted.png)
 
-**Dataset:** `nvda_5y_enhanced`. Model feature-importance diagnostic; association and model use do not establish causality.
+### Which inputs the trees use — One-year history
 
-![NVDA phase 03 feature importance](figures/historical/phase_03_machine_learning/nvda_5y_enhanced/NVDA_phase_03_feature_importance.png)
+Model-specific importance scores for the supplied features. Correlated price indicators can share importance; the scores are not causal effects.
 
-### phase 03 machine learning/nvda 5y enhanced/NVDA phase 03 metric comparison.png
+![Which inputs the trees use, One-year history](figures/historical/phase_03_machine_learning/NVDA_phase_03_feature_importance.png)
 
-**Dataset:** `nvda_5y_enhanced`. Error/fit or directional metrics for the indicated snapshot; metric winners need not agree.
+### Error, fit, and direction — One-year history
 
-![NVDA phase 03 metric comparison](figures/historical/phase_03_machine_learning/nvda_5y_enhanced/NVDA_phase_03_metric_comparison.png)
+Metrics summarize different properties of the same predictions. A low price error need not imply correct daily direction.
 
-### phase 03 machine learning/nvda 5y enhanced/NVDA phase 03 pca explained variance.png
+![Error, fit, and direction, One-year history](figures/historical/phase_03_machine_learning/NVDA_phase_03_metric_comparison.png)
 
-**Dataset:** `nvda_5y_enhanced`. Train-fitted PCA variance diagnostic; the tree models still use the original standardized features.
+### Redundancy in the input features — One-year history
 
-![NVDA phase 03 pca explained variance](figures/historical/phase_03_machine_learning/nvda_5y_enhanced/NVDA_phase_03_pca_explained_variance.png)
+Cumulative variance explained by principal components fitted on training inputs. PCA is diagnostic here; these components were not fed into the forecasting models.
 
-### phase 03 machine learning/nvda 5y enhanced/NVDA phase 03 residuals.png
+![Redundancy in the input features, One-year history](figures/historical/phase_03_machine_learning/NVDA_phase_03_pca_explained_variance.png)
 
-**Dataset:** `nvda_5y_enhanced`. Prediction errors (USD); inspect systematic underprediction rather than only average fit.
+### When forecasts miss — One-year history
 
-![NVDA phase 03 residuals](figures/historical/phase_03_machine_learning/nvda_5y_enhanced/NVDA_phase_03_residuals.png)
+Residual size and sign show when forecasts lag the observed level; a sustained sign indicates systematic bias.
 
-### phase 03 machine learning/NVDA phase 03 actual vs predicted.png
+![When forecasts miss, One-year history](figures/historical/phase_03_machine_learning/NVDA_phase_03_residuals.png)
 
-**Dataset:** `nvda_1y_baseline`. Observed and predicted close (USD); inspect level bias and lag, subject to the protocol caveats above.
+### Observed prices and forecasts — Five-year history
 
-![NVDA phase 03 actual vs predicted](figures/historical/phase_03_machine_learning/NVDA_phase_03_actual_vs_predicted.png)
+Closing price and model predictions in USD. Persistent gaps reveal level bias that an aggregate error score can hide.
 
-### phase 03 machine learning/NVDA phase 03 feature importance.png
+![Observed prices and forecasts, Five-year history](figures/historical/phase_03_machine_learning/nvda_5y_enhanced/NVDA_phase_03_actual_vs_predicted.png)
 
-**Dataset:** `nvda_1y_baseline`. Model feature-importance diagnostic; association and model use do not establish causality.
+### Which inputs the trees use — Five-year history
 
-![NVDA phase 03 feature importance](figures/historical/phase_03_machine_learning/NVDA_phase_03_feature_importance.png)
+Model-specific importance scores for the supplied features. Correlated price indicators can share importance; the scores are not causal effects.
 
-### phase 03 machine learning/NVDA phase 03 metric comparison.png
+![Which inputs the trees use, Five-year history](figures/historical/phase_03_machine_learning/nvda_5y_enhanced/NVDA_phase_03_feature_importance.png)
 
-**Dataset:** `nvda_1y_baseline`. Error/fit or directional metrics for the indicated snapshot; metric winners need not agree.
+### Error, fit, and direction — Five-year history
 
-![NVDA phase 03 metric comparison](figures/historical/phase_03_machine_learning/NVDA_phase_03_metric_comparison.png)
+Metrics summarize different properties of the same predictions. A low price error need not imply correct daily direction.
 
-### phase 03 machine learning/NVDA phase 03 pca explained variance.png
+![Error, fit, and direction, Five-year history](figures/historical/phase_03_machine_learning/nvda_5y_enhanced/NVDA_phase_03_metric_comparison.png)
 
-**Dataset:** `nvda_1y_baseline`. Train-fitted PCA variance diagnostic; the tree models still use the original standardized features.
+### Redundancy in the input features — Five-year history
 
-![NVDA phase 03 pca explained variance](figures/historical/phase_03_machine_learning/NVDA_phase_03_pca_explained_variance.png)
+Cumulative variance explained by principal components fitted on training inputs. PCA is diagnostic here; these components were not fed into the forecasting models.
 
-### phase 03 machine learning/NVDA phase 03 residuals.png
+![Redundancy in the input features, Five-year history](figures/historical/phase_03_machine_learning/nvda_5y_enhanced/NVDA_phase_03_pca_explained_variance.png)
 
-**Dataset:** `nvda_1y_baseline`. Prediction errors (USD); inspect systematic underprediction rather than only average fit.
+### When forecasts miss — Five-year history
 
-![NVDA phase 03 residuals](figures/historical/phase_03_machine_learning/NVDA_phase_03_residuals.png)
+Residual size and sign show when forecasts lag the observed level; a sustained sign indicates systematic bias.
 
-### phase 04 deep learning/nvda 5y enhanced/NVDA phase 04 actual vs predicted.png
+![When forecasts miss, Five-year history](figures/historical/phase_03_machine_learning/nvda_5y_enhanced/NVDA_phase_03_residuals.png)
 
-**Dataset:** `nvda_5y_enhanced`. Observed and predicted close (USD); inspect level bias and lag, subject to the protocol caveats above.
+## Sequence models and target representation
 
-![NVDA phase 04 actual vs predicted](figures/historical/phase_04_deep_learning/nvda_5y_enhanced/NVDA_phase_04_actual_vs_predicted.png)
+### Observed prices and forecasts — One-year history · price target
 
-### phase 04 deep learning/nvda 5y enhanced/NVDA phase 04 lag sensitivity.png
+Closing price and model predictions in USD. Persistent gaps reveal level bias that an aggregate error score can hide.
 
-**Dataset:** `nvda_5y_enhanced`. Zeroing one standardized sequence step measures prediction sensitivity; not a causal effect or attention attribution.
+![Observed prices and forecasts, One-year history · price target](figures/historical/phase_04_deep_learning/NVDA_phase_04_actual_vs_predicted.png)
 
-![NVDA phase 04 lag sensitivity](figures/historical/phase_04_deep_learning/nvda_5y_enhanced/NVDA_phase_04_lag_sensitivity.png)
+### Sensitivity to past observations — One-year history · price target
 
-### phase 04 deep learning/nvda 5y enhanced/NVDA phase 04 metric comparison.png
+Mean change in predictions after zeroing one standardized time position. This measures response to a perturbation, not causal influence or calibrated uncertainty.
 
-**Dataset:** `nvda_5y_enhanced`. Error/fit or directional metrics for the indicated snapshot; metric winners need not agree.
+![Sensitivity to past observations, One-year history · price target](figures/historical/phase_04_deep_learning/NVDA_phase_04_lag_sensitivity.png)
 
-![NVDA phase 04 metric comparison](figures/historical/phase_04_deep_learning/nvda_5y_enhanced/NVDA_phase_04_metric_comparison.png)
+### Error, fit, and direction — One-year history · price target
 
-### phase 04 deep learning/nvda 5y enhanced/NVDA phase 04 residuals.png
+Metrics summarize different properties of the same predictions. A low price error need not imply correct daily direction.
 
-**Dataset:** `nvda_5y_enhanced`. Prediction errors (USD); inspect systematic underprediction rather than only average fit.
+![Error, fit, and direction, One-year history · price target](figures/historical/phase_04_deep_learning/NVDA_phase_04_metric_comparison.png)
 
-![NVDA phase 04 residuals](figures/historical/phase_04_deep_learning/nvda_5y_enhanced/NVDA_phase_04_residuals.png)
+### When forecasts miss — One-year history · price target
 
-### phase 04 deep learning/nvda 5y enhanced/NVDA phase 04 target mode comparison.png
+Residual size and sign show when forecasts lag the observed level; a sustained sign indicates systematic bias.
 
-**Dataset:** `nvda_5y_enhanced`. Five-year price vs log-return targets; inspect representation changes under the same historical snapshot.
+![When forecasts miss, One-year history · price target](figures/historical/phase_04_deep_learning/NVDA_phase_04_residuals.png)
 
-![NVDA phase 04 target mode comparison](figures/historical/phase_04_deep_learning/nvda_5y_enhanced/NVDA_phase_04_target_mode_comparison.png)
+### Learning and validation loss — One-year history · price target
 
-### phase 04 deep learning/nvda 5y enhanced/NVDA phase 04 training curves.png
+Loss by epoch for each network. Compare optimization and validation behavior within the recorded target mode; transformed losses are not directly comparable across targets.
 
-**Dataset:** `nvda_5y_enhanced`. Training and validation loss by epoch; inspect optimization and early stopping, with target-specific loss scales.
+![Learning and validation loss, One-year history · price target](figures/historical/phase_04_deep_learning/NVDA_phase_04_training_curves.png)
 
-![NVDA phase 04 training curves](figures/historical/phase_04_deep_learning/nvda_5y_enhanced/NVDA_phase_04_training_curves.png)
+### Observed prices and forecasts — Five-year history · return target
 
-### phase 04 deep learning/nvda 5y price target/NVDA phase 04 actual vs predicted.png
+Closing price and model predictions in USD. Persistent gaps reveal level bias that an aggregate error score can hide.
 
-**Dataset:** `nvda_5y_price_target`. Observed and predicted close (USD); inspect level bias and lag, subject to the protocol caveats above.
+![Observed prices and forecasts, Five-year history · return target](figures/historical/phase_04_deep_learning/nvda_5y_enhanced/NVDA_phase_04_actual_vs_predicted.png)
 
-![NVDA phase 04 actual vs predicted](figures/historical/phase_04_deep_learning/nvda_5y_price_target/NVDA_phase_04_actual_vs_predicted.png)
+### Sensitivity to past observations — Five-year history · return target
 
-### phase 04 deep learning/nvda 5y price target/NVDA phase 04 lag sensitivity.png
+Mean change in predictions after zeroing one standardized time position. This measures response to a perturbation, not causal influence or calibrated uncertainty.
 
-**Dataset:** `nvda_5y_price_target`. Zeroing one standardized sequence step measures prediction sensitivity; not a causal effect or attention attribution.
+![Sensitivity to past observations, Five-year history · return target](figures/historical/phase_04_deep_learning/nvda_5y_enhanced/NVDA_phase_04_lag_sensitivity.png)
 
-![NVDA phase 04 lag sensitivity](figures/historical/phase_04_deep_learning/nvda_5y_price_target/NVDA_phase_04_lag_sensitivity.png)
+### Error, fit, and direction — Five-year history · return target
 
-### phase 04 deep learning/nvda 5y price target/NVDA phase 04 metric comparison.png
+Metrics summarize different properties of the same predictions. A low price error need not imply correct daily direction.
 
-**Dataset:** `nvda_5y_price_target`. Error/fit or directional metrics for the indicated snapshot; metric winners need not agree.
+![Error, fit, and direction, Five-year history · return target](figures/historical/phase_04_deep_learning/nvda_5y_enhanced/NVDA_phase_04_metric_comparison.png)
 
-![NVDA phase 04 metric comparison](figures/historical/phase_04_deep_learning/nvda_5y_price_target/NVDA_phase_04_metric_comparison.png)
+### When forecasts miss — Five-year history · return target
 
-### phase 04 deep learning/nvda 5y price target/NVDA phase 04 residuals.png
+Residual size and sign show when forecasts lag the observed level; a sustained sign indicates systematic bias.
 
-**Dataset:** `nvda_5y_price_target`. Prediction errors (USD); inspect systematic underprediction rather than only average fit.
+![When forecasts miss, Five-year history · return target](figures/historical/phase_04_deep_learning/nvda_5y_enhanced/NVDA_phase_04_residuals.png)
 
-![NVDA phase 04 residuals](figures/historical/phase_04_deep_learning/nvda_5y_price_target/NVDA_phase_04_residuals.png)
+### Price targets versus return targets — Five-year history · return target
 
-### phase 04 deep learning/nvda 5y price target/NVDA phase 04 training curves.png
+Five-year price and log-return configurations share the input snapshot. Restored price error measures the effect of changing representation and training loss together.
 
-**Dataset:** `nvda_5y_price_target`. Training and validation loss by epoch; inspect optimization and early stopping, with target-specific loss scales.
+![Price targets versus return targets, Five-year history · return target](figures/historical/phase_04_deep_learning/nvda_5y_enhanced/NVDA_phase_04_target_mode_comparison.png)
 
-![NVDA phase 04 training curves](figures/historical/phase_04_deep_learning/nvda_5y_price_target/NVDA_phase_04_training_curves.png)
+### Learning and validation loss — Five-year history · return target
 
-### phase 04 deep learning/NVDA phase 04 actual vs predicted.png
+Loss by epoch for each network. Compare optimization and validation behavior within the recorded target mode; transformed losses are not directly comparable across targets.
 
-**Dataset:** `nvda_1y_baseline`. Observed and predicted close (USD); inspect level bias and lag, subject to the protocol caveats above.
+![Learning and validation loss, Five-year history · return target](figures/historical/phase_04_deep_learning/nvda_5y_enhanced/NVDA_phase_04_training_curves.png)
 
-![NVDA phase 04 actual vs predicted](figures/historical/phase_04_deep_learning/NVDA_phase_04_actual_vs_predicted.png)
+### Observed prices and forecasts — Five-year price target
 
-### phase 04 deep learning/NVDA phase 04 lag sensitivity.png
+Closing price and model predictions in USD. Persistent gaps reveal level bias that an aggregate error score can hide.
 
-**Dataset:** `nvda_1y_baseline`. Zeroing one standardized sequence step measures prediction sensitivity; not a causal effect or attention attribution.
+![Observed prices and forecasts, Five-year price target](figures/historical/phase_04_deep_learning/nvda_5y_price_target/NVDA_phase_04_actual_vs_predicted.png)
 
-![NVDA phase 04 lag sensitivity](figures/historical/phase_04_deep_learning/NVDA_phase_04_lag_sensitivity.png)
+### Sensitivity to past observations — Five-year price target
 
-### phase 04 deep learning/NVDA phase 04 metric comparison.png
+Mean change in predictions after zeroing one standardized time position. This measures response to a perturbation, not causal influence or calibrated uncertainty.
 
-**Dataset:** `nvda_1y_baseline`. Error/fit or directional metrics for the indicated snapshot; metric winners need not agree.
+![Sensitivity to past observations, Five-year price target](figures/historical/phase_04_deep_learning/nvda_5y_price_target/NVDA_phase_04_lag_sensitivity.png)
 
-![NVDA phase 04 metric comparison](figures/historical/phase_04_deep_learning/NVDA_phase_04_metric_comparison.png)
+### Error, fit, and direction — Five-year price target
 
-### phase 04 deep learning/NVDA phase 04 residuals.png
+Metrics summarize different properties of the same predictions. A low price error need not imply correct daily direction.
 
-**Dataset:** `nvda_1y_baseline`. Prediction errors (USD); inspect systematic underprediction rather than only average fit.
+![Error, fit, and direction, Five-year price target](figures/historical/phase_04_deep_learning/nvda_5y_price_target/NVDA_phase_04_metric_comparison.png)
 
-![NVDA phase 04 residuals](figures/historical/phase_04_deep_learning/NVDA_phase_04_residuals.png)
+### When forecasts miss — Five-year price target
 
-### phase 04 deep learning/NVDA phase 04 training curves.png
+Residual size and sign show when forecasts lag the observed level; a sustained sign indicates systematic bias.
 
-**Dataset:** `nvda_1y_baseline`. Training and validation loss by epoch; inspect optimization and early stopping, with target-specific loss scales.
+![When forecasts miss, Five-year price target](figures/historical/phase_04_deep_learning/nvda_5y_price_target/NVDA_phase_04_residuals.png)
 
-![NVDA phase 04 training curves](figures/historical/phase_04_deep_learning/NVDA_phase_04_training_curves.png)
+### Learning and validation loss — Five-year price target
 
-### phase 05 comparison fusion/nvda 5y enhanced/NVDA phase 05 actual vs fusion.png
+Loss by epoch for each network. Compare optimization and validation behavior within the recorded target mode; transformed losses are not directly comparable across targets.
 
-**Dataset:** `nvda_5y_enhanced`. Observed and predicted close (USD); inspect level bias and lag, subject to the protocol caveats above.
+![Learning and validation loss, Five-year price target](figures/historical/phase_04_deep_learning/nvda_5y_price_target/NVDA_phase_04_training_curves.png)
 
-![NVDA phase 05 actual vs fusion](figures/historical/phase_05_comparison_fusion/nvda_5y_enhanced/NVDA_phase_05_actual_vs_fusion.png)
+## Combining expert forecasts
 
-### phase 05 comparison fusion/nvda 5y enhanced/NVDA phase 05 bias underprediction.png
+### Expert combinations against observed price — One-year history
 
-**Dataset:** `nvda_5y_enhanced`. Signed-error and underprediction diagnostics; positive mean error denotes actual minus predicted.
+Static and scenario-weighted price predictions. The historical enhanced router used test-derived model summaries, so its score is retrospective.
 
-![NVDA phase 05 bias underprediction](figures/historical/phase_05_comparison_fusion/nvda_5y_enhanced/NVDA_phase_05_bias_underprediction.png)
+![Expert combinations against observed price, One-year history](figures/historical/phase_05_comparison_fusion/NVDA_phase_05_actual_vs_fusion.png)
 
-### phase 05 comparison fusion/nvda 5y enhanced/NVDA phase 05 dispersion vs error.png
+### Bias and underprediction — One-year history
 
-**Dataset:** `nvda_5y_enhanced`. Archived diagnostic result; interpret with its named axes and the split/protocol conditions above.
+Signed error and the fraction of forecasts below the observed price distinguish systematic low forecasts from balanced errors.
 
-![NVDA phase 05 dispersion vs error](figures/historical/phase_05_comparison_fusion/nvda_5y_enhanced/NVDA_phase_05_dispersion_vs_error.png)
+![Bias and underprediction, One-year history](figures/historical/phase_05_comparison_fusion/NVDA_phase_05_bias_underprediction.png)
 
-### phase 05 comparison fusion/nvda 5y enhanced/NVDA phase 05 fusion weights.png
+### Does disagreement track error? — One-year history
 
-**Dataset:** `nvda_5y_enhanced`. Retrospective expert allocation; weights sum to one but are not calibrated probabilities of correctness.
+Expert disagreement alongside ensemble error. Dispersion is a diagnostic spread, not a calibrated predictive interval.
 
-![NVDA phase 05 fusion weights](figures/historical/phase_05_comparison_fusion/nvda_5y_enhanced/NVDA_phase_05_fusion_weights.png)
+![Does disagreement track error?, One-year history](figures/historical/phase_05_comparison_fusion/NVDA_phase_05_dispersion_vs_error.png)
 
-### phase 05 comparison fusion/nvda 5y enhanced/NVDA phase 05 metric comparison.png
+### How responsibility moves between experts — One-year history
 
-**Dataset:** `nvda_5y_enhanced`. Error/fit or directional metrics for the indicated snapshot; metric winners need not agree.
+Static and daily scenario weights describe which forecasts drive the aggregate. Nonzero or sparse weights do not imply that unused models were skipped computationally.
 
-![NVDA phase 05 metric comparison](figures/historical/phase_05_comparison_fusion/nvda_5y_enhanced/NVDA_phase_05_metric_comparison.png)
+![How responsibility moves between experts, One-year history](figures/historical/phase_05_comparison_fusion/NVDA_phase_05_fusion_weights.png)
 
-### phase 05 comparison fusion/nvda 5y enhanced/NVDA phase 05 scenario stability.png
+### Error, fit, and direction — One-year history
 
-**Dataset:** `nvda_5y_enhanced`. Heuristic scenario scores or membership; confidence is not a calibrated probability.
+Metrics summarize different properties of the same predictions. A low price error need not imply correct daily direction.
 
-![NVDA phase 05 scenario stability](figures/historical/phase_05_comparison_fusion/nvda_5y_enhanced/NVDA_phase_05_scenario_stability.png)
+![Error, fit, and direction, One-year history](figures/historical/phase_05_comparison_fusion/NVDA_phase_05_metric_comparison.png)
 
-### phase 05 comparison fusion/nvda 5y enhanced/NVDA phase 05 strategy metric comparison.png
+### Performance within routed scenarios — One-year history
 
-**Dataset:** `nvda_5y_enhanced`. Frictionless close-to-close long/cash simulation; excludes costs, executable order timing, and risk controls.
+Error by assigned scenario. Labels are heuristic, and sparse or empty groups do not support a general regime-performance claim.
 
-![NVDA phase 05 strategy metric comparison](figures/historical/phase_05_comparison_fusion/nvda_5y_enhanced/NVDA_phase_05_strategy_metric_comparison.png)
+![Performance within routed scenarios, One-year history](figures/historical/phase_05_comparison_fusion/NVDA_phase_05_scenario_stability.png)
 
-### phase 05 comparison fusion/NVDA phase 05 actual vs fusion.png
+### Expert combinations against observed price — Five-year history
 
-**Dataset:** `nvda_1y_baseline`. Observed and predicted close (USD); inspect level bias and lag, subject to the protocol caveats above.
+Static and scenario-weighted price predictions. The historical enhanced router used test-derived model summaries, so its score is retrospective.
 
-![NVDA phase 05 actual vs fusion](figures/historical/phase_05_comparison_fusion/NVDA_phase_05_actual_vs_fusion.png)
+![Expert combinations against observed price, Five-year history](figures/historical/phase_05_comparison_fusion/nvda_5y_enhanced/NVDA_phase_05_actual_vs_fusion.png)
 
-### phase 05 comparison fusion/NVDA phase 05 bias underprediction.png
+### Bias and underprediction — Five-year history
 
-**Dataset:** `nvda_1y_baseline`. Signed-error and underprediction diagnostics; positive mean error denotes actual minus predicted.
+Signed error and the fraction of forecasts below the observed price distinguish systematic low forecasts from balanced errors.
 
-![NVDA phase 05 bias underprediction](figures/historical/phase_05_comparison_fusion/NVDA_phase_05_bias_underprediction.png)
+![Bias and underprediction, Five-year history](figures/historical/phase_05_comparison_fusion/nvda_5y_enhanced/NVDA_phase_05_bias_underprediction.png)
 
-### phase 05 comparison fusion/NVDA phase 05 dispersion vs error.png
+### Does disagreement track error? — Five-year history
 
-**Dataset:** `nvda_1y_baseline`. Archived diagnostic result; interpret with its named axes and the split/protocol conditions above.
+Expert disagreement alongside ensemble error. Dispersion is a diagnostic spread, not a calibrated predictive interval.
 
-![NVDA phase 05 dispersion vs error](figures/historical/phase_05_comparison_fusion/NVDA_phase_05_dispersion_vs_error.png)
+![Does disagreement track error?, Five-year history](figures/historical/phase_05_comparison_fusion/nvda_5y_enhanced/NVDA_phase_05_dispersion_vs_error.png)
 
-### phase 05 comparison fusion/NVDA phase 05 fusion weights.png
+### How responsibility moves between experts — Five-year history
 
-**Dataset:** `nvda_1y_baseline`. Retrospective expert allocation; weights sum to one but are not calibrated probabilities of correctness.
+Static and daily scenario weights describe which forecasts drive the aggregate. Nonzero or sparse weights do not imply that unused models were skipped computationally.
 
-![NVDA phase 05 fusion weights](figures/historical/phase_05_comparison_fusion/NVDA_phase_05_fusion_weights.png)
+![How responsibility moves between experts, Five-year history](figures/historical/phase_05_comparison_fusion/nvda_5y_enhanced/NVDA_phase_05_fusion_weights.png)
 
-### phase 05 comparison fusion/NVDA phase 05 metric comparison.png
+### Error, fit, and direction — Five-year history
 
-**Dataset:** `nvda_1y_baseline`. Error/fit or directional metrics for the indicated snapshot; metric winners need not agree.
+Metrics summarize different properties of the same predictions. A low price error need not imply correct daily direction.
 
-![NVDA phase 05 metric comparison](figures/historical/phase_05_comparison_fusion/NVDA_phase_05_metric_comparison.png)
+![Error, fit, and direction, Five-year history](figures/historical/phase_05_comparison_fusion/nvda_5y_enhanced/NVDA_phase_05_metric_comparison.png)
 
-### phase 05 comparison fusion/NVDA phase 05 scenario stability.png
+### Performance within routed scenarios — Five-year history
 
-**Dataset:** `nvda_1y_baseline`. Heuristic scenario scores or membership; confidence is not a calibrated probability.
+Error by assigned scenario. Labels are heuristic, and sparse or empty groups do not support a general regime-performance claim.
 
-![NVDA phase 05 scenario stability](figures/historical/phase_05_comparison_fusion/NVDA_phase_05_scenario_stability.png)
+![Performance within routed scenarios, Five-year history](figures/historical/phase_05_comparison_fusion/nvda_5y_enhanced/NVDA_phase_05_scenario_stability.png)
 
-### sample enhancement/NVDA 5y enhanced all models predictions.png
+### Frictionless long/cash diagnostics — Five-year history
 
-**Dataset:** `nvda_5y_enhanced`. Archived diagnostic result; interpret with its named axes and the split/protocol conditions above.
+Direction-based strategy returns and Sharpe ratios omit fees, slippage, and execution constraints. The enhanced router also used test-period summaries.
 
-![NVDA 5y enhanced all models predictions](figures/historical/sample_enhancement/NVDA_5y_enhanced_all_models_predictions.png)
+![Frictionless long/cash diagnostics, Five-year history](figures/historical/phase_05_comparison_fusion/nvda_5y_enhanced/NVDA_phase_05_strategy_metric_comparison.png)
 
-### sample enhancement/NVDA 5y enhanced predictions by phase.png
+## Extending the training history
 
-**Dataset:** `nvda_5y_enhanced`. Archived diagnostic result; interpret with its named axes and the split/protocol conditions above.
+### All five-year forecasts on one timeline — Five-year history
 
-![NVDA 5y enhanced predictions by phase](figures/historical/sample_enhancement/NVDA_5y_enhanced_predictions_by_phase.png)
+Statistical block forecasts and rolling one-step forecasts share plotted dates but use different observed information. The deep models use return targets.
 
-### sample enhancement/NVDA sample enhancement absolute error.png
+![All five-year forecasts on one timeline, Five-year history](figures/historical/sample_enhancement/NVDA_5y_enhanced_all_models_predictions.png)
 
-**Dataset:** `cross_snapshot_1y_vs_5y`. Archived diagnostic result; interpret with its named axes and the split/protocol conditions above.
+### Five-year forecasts by model family — Five-year history
 
-![NVDA sample enhancement absolute error](figures/historical/sample_enhancement/NVDA_sample_enhancement_absolute_error.png)
+Separate panels expose each family's level tracking and lag. The panels retain the original internal phase identifiers.
 
-### sample enhancement/NVDA sample enhancement bias underprediction.png
+![Five-year forecasts by model family, Five-year history](figures/historical/sample_enhancement/NVDA_5y_enhanced_predictions_by_phase.png)
 
-**Dataset:** `cross_snapshot_1y_vs_5y`. Signed-error and underprediction diagnostics; positive mean error denotes actual minus predicted.
+### Absolute errors after extending history — History comparison
 
-![NVDA sample enhancement bias underprediction](figures/historical/sample_enhancement/NVDA_sample_enhancement_bias_underprediction.png)
+One-year and five-year scores. The deep-model comparison also changes from price to log return; the two snapshots disagree on their final close.
 
-### sample enhancement/NVDA sample enhancement error change pct.png
+![Absolute errors after extending history, History comparison](figures/historical/sample_enhancement/NVDA_sample_enhancement_absolute_error.png)
 
-**Dataset:** `cross_snapshot_1y_vs_5y`. Relative error change (5y minus 1y divided by 1y); snapshot and deep-target differences confound attribution.
+### How bias changes with history — History comparison
 
-![NVDA sample enhancement error change pct](figures/historical/sample_enhancement/NVDA_sample_enhancement_error_change_pct.png)
+Mean signed errors and underprediction frequencies across history variants. Improvements in average level alignment need not improve daily direction.
 
-### sample enhancement/NVDA sample enhancement runtime cost.png
+![How bias changes with history, History comparison](figures/historical/sample_enhancement/NVDA_sample_enhancement_bias_underprediction.png)
 
-**Dataset:** `cross_snapshot_1y_vs_5y`. Recorded runtime for the archived environment; not a controlled hardware benchmark.
+### Relative error changes — History comparison
 
-![NVDA sample enhancement runtime cost](figures/historical/sample_enhancement/NVDA_sample_enhancement_runtime_cost.png)
+Changes relative to the one-year result. These comparisons combine history, snapshot, and—for the neural models—target changes; they do not isolate sample size.
+
+![Relative error changes, History comparison](figures/historical/sample_enhancement/NVDA_sample_enhancement_error_change_pct.png)
+
+### Recorded computational cost — History comparison
+
+Training and inference timings for the archived configurations. Search budgets, device use, and timed sections differ; this is not a controlled hardware benchmark.
+
+![Recorded computational cost, History comparison](figures/historical/sample_enhancement/NVDA_sample_enhancement_runtime_cost.png)
+

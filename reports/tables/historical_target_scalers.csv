@@ -1,0 +1,7 @@
+dataset,model_name,target_mode,target_mean,target_scale,sequence_length,feature_count,fit_scope,evidence
+nvda_5y_enhanced,lstm,log_return,0.0018839859403669834,0.033274002373218536,20,20,training targets only,archived report metadata; not rerun
+nvda_5y_enhanced,transformer,log_return,0.0018839859403669834,0.033274002373218536,20,20,training targets only,archived report metadata; not rerun
+nvda_5y_price_target,lstm,price,80.15238952636719,60.78483200073242,20,20,training targets only,archived report metadata; not rerun
+nvda_5y_price_target,transformer,price,80.15238952636719,60.78483200073242,20,20,training targets only,archived report metadata; not rerun
+nvda_1y_baseline,lstm,price,185.1640625,6.722815990447998,20,20,training targets only,archived report metadata; not rerun
+nvda_1y_baseline,transformer,price,185.1640625,6.722815990447998,20,20,training targets only,archived report metadata; not rerun

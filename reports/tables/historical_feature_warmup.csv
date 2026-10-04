@@ -1,0 +1,25 @@
+dataset,feature,missing_rows,handling,evidence
+nvda_1y_baseline,return_1d,1,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_1y_baseline,ma_5,4,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_1y_baseline,ma_10,9,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_1y_baseline,ma_20,19,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_1y_baseline,volatility_20,20,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_1y_baseline,rsi_14,14,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_1y_baseline,bollinger_mid_20,19,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_1y_baseline,bollinger_upper_20,19,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_1y_baseline,bollinger_lower_20,19,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_1y_baseline,macd,25,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_1y_baseline,macd_signal,33,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_1y_baseline,macd_hist,33,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_5y_enhanced,return_1d,1,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_5y_enhanced,ma_5,4,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_5y_enhanced,ma_10,9,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_5y_enhanced,ma_20,19,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_5y_enhanced,volatility_20,20,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_5y_enhanced,rsi_14,14,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_5y_enhanced,bollinger_mid_20,19,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_5y_enhanced,bollinger_upper_20,19,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_5y_enhanced,bollinger_lower_20,19,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_5y_enhanced,macd,25,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_5y_enhanced,macd_signal,33,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report
+nvda_5y_enhanced,macd_hist,33,warm-up values remain missing; sample builders remove unusable rows/windows,archived quality report

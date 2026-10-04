@@ -12,7 +12,7 @@ The most useful result is a distinction: reducing error caused by the price leve
 
 These are processed-row counts, before feature warm-up and sequence construction. Target rows are assigned by their target date. Models use the common processed contract, but P2 makes block forecasts whereas P3/P4 update their observed input history daily. Dataset versions and original phase names remain in the evidence paths.
 
-The one-year and five-year input snapshots disagree on the final close: **197.47999572753906 versus 200.08999633789062 USD on 2026-06-30**. That difference was verified against the retained local inputs; its cause was not established. Do not silently replace either value or describe the comparison as a frozen-data ablation.
+The one-year and five-year input snapshots disagree on the final close: **197.47999572753906 versus 200.08999633789062 USD on 2026-06-30**. That difference was verified against the archived inputs; its cause was not established. The two recorded values are retained, so the history comparison is not a frozen-data ablation.
 
 ## Target representation and price persistence
 
@@ -43,6 +43,8 @@ The archived Transformer issued no positive-return signal on these 39 targets. I
 
 The [complete comparison](tables/historical/sample_enhancement/NVDA_1y_vs_5y_model_comparison.csv) also preserves MSE, R², direction, bias, underprediction, simulated strategy return, and runtime. In its `*_change_pct` fields, values are fractions: `-0.80` means about an 80% reduction. The final-day snapshot discrepancy affects every one-year/five-year score comparison. Distribution shift is a plausible explanation of mixed effects, not a measured causal decomposition.
 
+For Prophet, expanding the history shifted its test forecast range from approximately **195.6–208.0 USD** to **205.7–215.7 USD** and reduced average underprediction from **9.91 to 0.93 USD**. Directional accuracy nevertheless fell from **23/39 to 19/39**. Better level alignment did not produce better signs of daily change.
+
 ## Where tree-model bias was concentrated
 
 The original one-year diagnostic split the test window after observing the errors. Its [interval table](tables/tree_posthoc_intervals.csv) has been recalculated from the retained predictions:
@@ -56,7 +58,7 @@ The original one-year diagnostic split the test window after observing the error
 
 The [archived target-support summary](tables/tree_target_support.csv) records 142 effective training rows with target close between 167.02 and 207.04 USD; validation ranges from 165.17 to 216.61; test from 192.53 to 235.74. The test maximum lies outside both earlier ranges. This is consistent with the limited extrapolation of leaf-average price regression and the observed concentration of errors at high levels. The convex-hull argument applies to ordinary Random Forest averaging; it does not give the same bound for additive boosted trees. These selected intervals exclude the first test target and are explanatory diagnostics, not prespecified regime tests or a causal identification of why the market changed.
 
-## Fusion results and the information audit
+## Fusion results and weight selection
 
 The archived five-year [full score table](tables/historical/phase_05_comparison_fusion/nvda_5y_enhanced/NVDA_fusion_metrics.csv) contains all six experts and both ensembles, for validation and test. Its two ensemble test rows are:
 
@@ -69,7 +71,22 @@ The archived five-year [full score table](tables/historical/phase_05_comparison_
 
 The implementation's trend-residual aggregate simplifies to a weighted average when weights sum to one. The trend anchor still affects scenario features, but no separate residual forecasting model was fitted. Scenario confidence measures heuristic score separation; it is not a calibrated success probability. The original growth-repricing overlay was active on every prediction date with strength 1. This is an explicit modeling assumption, not a detected event.
 
-The public default removes test-derived profile inputs. Its fresh synthetic run and regression checks are documented in [validation](validation.md); they do not retroactively repair the historical scores or establish superiority on a new market window.
+The default calibration path excludes test-derived profile inputs. Its synthetic run and regression checks are documented in [validation](validation.md); the historical scores still describe the earlier routing procedure, and no new market-window advantage has been established.
+
+## Diagnostics recorded in the experiment reports
+
+The statistical reports also record the ADF test on training closes:
+
+| Input history | Training rows | ADF statistic | p-value | ADF lags | Selected ARIMA order |
+|---|---:|---:|---:|---:|---|
+| One year | 176 | -3.543458 | 0.006939 | 0 | (0, 1, 0) |
+| Five years | 1178 | 0.104827 | 0.966389 | 22 | (3, 0, 2) |
+
+The [complete ADF table](tables/historical_adf_diagnostics.csv) includes effective test observations and the selected validation MSE. The one-year test rejects its unit-root null at 5%; the five-year test does not. Those outcomes depend on the window and test specification. Model order was chosen by validation MSE, not by an ADF decision rule; neither test establishes a permanent property of the price process.
+
+The neural models used training-only target standardization. The mean/scale pairs were **185.1641 / 6.7228** for one-year price, **80.1524 / 60.7848** for five-year price, and **0.001884 / 0.033274** for five-year log return. Both networks shared those statistics within a configuration. The [target-scaler table](tables/historical_target_scalers.csv) preserves full precision, model identity, sequence length, and feature count.
+
+Both snapshots passed the recorded processed-data contract with zero duplicate dates and zero missing values in the nine base fields. Feature warm-up remained explicit: for example, the 20-day rolling volatility has 20 initial missing values and the MACD signal/histogram have 33. These are history requirements, not missing source records. See [snapshot quality](tables/historical_data_quality.csv) and [all 24 feature warm-up counts](tables/historical_feature_warmup.csv).
 
 ## Diagnostic and resource evidence retained
 
@@ -81,7 +98,7 @@ The public default removes test-derived profile inputs. Its fresh synthetic run 
 
 For example, archived five-year return-target training took 7.45 seconds for LSTM and 13.37 seconds for Transformer, both recorded on CUDA. The same metrics tables record about 5.81 seconds for ARIMA, 0.70 for Prophet, 9.20 for Random Forest and 2.56 for XGBoost. These are the original timed code sections, with different search/training work; hardware specifications and full execution conditions are not sufficiently controlled for a CPU/GPU speedup claim. See the exact [deep model summaries](tables/historical/phase_04_deep_learning/nvda_5y_enhanced/NVDA_deep_learning_model_summary.csv) and [all archived tables](historical_tables.md).
 
-## Evidence catalogue and current verification
+## Evidence catalogue
 
 - [All 45 historical tables](historical_tables.md), including every baseline and enhanced variant.
 - [All 55 historical figures](historical_figures.md), with snapshot context and interpretive captions.
@@ -89,8 +106,8 @@ For example, archived five-year return-target training took 7.45 seconds for LST
 - [Archive arithmetic check](tables/archive_error_checks.csv): all 60 model/split rows, actual date windows and sample counts; maximum MAE difference `1.07e-14`, maximum MSE difference `2.28e-13`.
 - [Current code and synthetic E2E verification](validation.md).
 
-The arithmetic check used local archived predictions, which are excluded together with raw market snapshots. Aggregate tables and displayed diagnostics remain reviewable here. Re-downloading Yahoo data cannot promise byte-identical reconstruction of those snapshots. The complete pipeline can instead be exercised with the independent synthetic fixture described in [experiments](../experiments/README.md).
+The arithmetic check used archived predictions; row-level prediction exports and raw market snapshots are not distributed. Aggregate tables and displayed diagnostics provide the experiment record. Re-downloading Yahoo data cannot promise byte-identical reconstruction of those snapshots. The complete pipeline can also be exercised with the independent synthetic fixture described in [experiments](../experiments/README.md).
 
 ## What remains open
 
-The next scientific comparison would freeze a common input snapshot, equalize forecast origin/horizon and tuning budgets, retain persistence, and lock ensemble rules before testing unseen future windows. Multiple seeds and a time-dependence-aware uncertainty analysis are also absent. Relative input representations, regularized conditional-risk optimization, externally timestamped event/text information, and efficient expert execution are design questions. They have not been validated by the archive or by the public packaging checks.
+The next scientific comparison would freeze a common input snapshot, equalize forecast origin/horizon and tuning budgets, retain persistence, and lock ensemble rules before testing unseen future windows. Multiple seeds and a time-dependence-aware uncertainty analysis are also absent. Relative input representations, regularized conditional-risk optimization, externally timestamped event/text information, and efficient expert execution remain open design questions.

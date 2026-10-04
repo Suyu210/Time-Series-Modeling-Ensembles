@@ -1,33 +1,33 @@
-# Scope and evidence map
+# Research scope and experiment catalogue
 
-This map preserves the substantive scope of the original applied study, including partial implementations, unsuccessful variants, diagnostics, and unimplemented proposals. “Implemented” describes available code; “historical” describes archived observations. Current public execution evidence is maintained in [experiments](../../experiments/README.md) and [results](../../reports/README.md), rather than inferred from old completion labels.
+The study starts with six forecasting methods, then follows three sources of variation: how much history they see, what they predict, and how their predictions are combined. Reading only the final ranking would miss the direct-price failures, the small gain over persistence, and the different behavior of the ensemble on price error and direction. This catalogue connects the full set of experiments and diagnostics to those questions.
 
-## Implemented capabilities
+## From daily observations to a model comparison
 
-| Original capability | Public explanation and implementation | Evidence and qualification |
+| Part of the study | Where to read or run it | What is included |
 |---|---|---|
-| Public daily-data access (FR-01) | [Data](../../data/README.md); P1 Yahoo client | One actual source, Yahoo; no AKShare/Tushare/baostock implementation |
-| Cached source and processed data (FR-02) | [Data](../../data/README.md); P1 pipeline | Runtime cache stays local; archive does not fix future source responses |
-| Cleaning and quality checks (FR-03) | [Data contract](../../data/README.md); P1 cleaning/schema | Dates, duplicates, required numeric fields, quality summaries |
-| Historical technical features (FR-04) | [Methods](../03_methods.md); P1 indicators | Return, MA, volatility, RSI, Bollinger, MACD; no future filling |
-| Chronological split and extended history (FR-05) | [Evaluation](../04_evaluation.md); P1 splitting | One-year and five-year variants with common evaluation dates; truth mismatch disclosed |
-| ARIMA and order selection (FR-06) | [Methods](../03_methods.md); P2 models | ADF, finite grid, validation-MSE selection, order-search diagnostics |
-| Prophet (FR-07) | [Methods](../03_methods.md); P2 models | Trend/weekly components and explicitly named additive fallback |
-| XGBoost and Random Forest (FR-08/09) | [Methods](../03_methods.md); P3 models | Parameter searches, feature importance, metrics and failure analysis |
+| Daily-data access | [Data](../../data/README.md); P1 Yahoo client | Yahoo daily records; AKShare, Tushare, and baostock are not implemented sources |
+| Cached source and processed data | [Data](../../data/README.md); P1 pipeline | Local input cache and versioned processed data; a refreshed source response is a new snapshot |
+| Cleaning and quality checks | [Data contract](../../data/README.md); P1 cleaning/schema | Dates, duplicates, required numeric fields, quality summaries |
+| Historical technical features | [Methods](../03_methods.md); P1 indicators | Return, MA, volatility, RSI, Bollinger, MACD; no future filling |
+| Chronological split and extended history | [Evaluation](../04_evaluation.md); P1 splitting | One-year and five-year variants with common evaluation dates, including the recorded truth mismatch |
+| ARIMA and order selection | [Methods](../03_methods.md); P2 models | ADF, finite grid, validation-MSE selection, order-search diagnostics |
+| Prophet | [Methods](../03_methods.md); P2 models | Trend/weekly components and a separately labeled additive fallback |
+| XGBoost and Random Forest | [Methods](../03_methods.md); P3 models | Parameter searches, feature importance, metrics and failure analysis |
 | PCA feature-space diagnostic | [Methods](../03_methods.md); P3 models | Training-only scaling and explained variance; not default model input |
-| LSTM and Transformer encoder (FR-10/11) | [Methods](../03_methods.md); P4 data/models | Windowed regression, loss histories, validation checkpoint selection, lag perturbation |
+| LSTM and Transformer encoder | [Methods](../03_methods.md); P4 data/models | Windowed regression, loss histories, validation checkpoint selection, lag perturbation |
 | Target change | [Formulation](../02_formulation.md); P4 target comparison | One-year price, five-year price control, and five-year log-return variants retained |
-| Common metrics (FR-12) | [Evaluation](../04_evaluation.md); P2–P5 evaluation | MSE, MAE, RMSE where available, R², bias, direction, long/cash and Sharpe; mixed forecast protocols |
-| Stability analysis (FR-13) | [Evaluation](../04_evaluation.md); stage stability tables | Up-or-flat/down days, selected price intervals, and rule-defined scenarios; no external bull/bear truth |
-| Static and scenario fusion (FR-14) | [Methods](../03_methods.md); P5 fusion | Both variants retained; historical test-informed profiles separated from public validation-only default |
-| Figures and display (FR-15/18) | [Results and figure index](../../reports/README.md); P2–P6 visualization/reporting | Prediction, error, search, components, importance, PCA, learning, sensitivity, weights, stability, runtime |
-| Explanations and reproducibility (FR-16/17) | [Problem](../01_problem.md), [formulation](../02_formulation.md), [methods](../03_methods.md), [evaluation](../04_evaluation.md), [experiments](../../experiments/README.md) | Mathematical assumptions, code paths, actual outputs, and limitations |
+| Common metrics | [Evaluation](../04_evaluation.md); P2–P5 evaluation | MSE, MAE, RMSE where available, R², bias, direction, long/cash and Sharpe; forecast protocols differ by family |
+| Stability analysis | [Evaluation](../04_evaluation.md); stage stability tables | Up-or-flat/down days, selected price intervals, and rule-defined scenarios; no external bull/bear labels |
+| Static and scenario fusion | [Methods](../03_methods.md); P5 fusion | Both variants, including historical test-informed profiles and the validation-only default |
+| Figures and display | [Results and figure index](../../reports/README.md); P2–P6 visualization/reporting | Prediction, error, search, components, importance, PCA, learning, sensitivity, weights, stability, runtime |
+| Explanations and reproducibility | [Problem](../01_problem.md), [formulation](../02_formulation.md), [methods](../03_methods.md), [evaluation](../04_evaluation.md), [experiments](../../experiments/README.md) | Mathematical assumptions, source code, recorded outputs, run commands, and limits of interpretation |
 
-P0 establishes the problem and evaluation scope. P1 establishes the data contract; P2–P4 produce expert predictions; P5 aligns and combines them; P6 reads artifacts to generate reports and an HTML overview. P6 adds no forecasting algorithm and does not retrain earlier stages. The public exposition follows the mathematical dependencies while retaining the phase module names for executable compatibility.
+The executable dependencies follow the same order. P1 constructs the data and chronological splits; P2–P4 produce expert predictions; P5 aligns and combines them. P6 reads those saved outputs to generate the research report, presentation notes, reproduction guide, result index, and HTML overview. It reports the preceding calculations without retraining the models.
 
-## Complete historical experiment families
+## The experiments, including the unsuccessful variants
 
-Detailed inventories are available in the [table catalogue](../../reports/historical_tables.md) and [figure catalogue](../../reports/historical_figures.md), with interpretation in [results](../../reports/README.md). The historical table root is [reports/tables/historical](../../reports/tables/historical/); paths below are relative to it. The corresponding figure families preserve the recorded variants rather than replacing them with only the best run.
+The [table catalogue](../../reports/historical_tables.md) and [figure catalogue](../../reports/historical_figures.md) list the individual results, with interpretation in [results](../../reports/README.md). Paths below are relative to [reports/tables/historical](../../reports/tables/historical/). Each family also has figures showing its predictions and diagnostics.
 
 | Family | Table directory | Substantive evidence retained |
 |---|---|---|
@@ -43,13 +43,15 @@ Detailed inventories are available in the [table catalogue](../../reports/histor
 | Sample expansion | `sample_enhancement/` | Split counts, six-model error/bias/runtime comparison; P4 target confounding retained |
 | Daily no-change reference | [Results](../../reports/README.md) | Same-final-window MAE 4.5767 and MSE 32.6054, versus deep return-target models |
 
+The experiment inputs also have [data-quality counts](../../reports/tables/historical_data_quality.csv), [indicator warm-up counts](../../reports/tables/historical_feature_warmup.csv), [ADF statistics](../../reports/tables/historical_adf_diagnostics.csv), and [target-scaler values](../../reports/tables/historical_target_scalers.csv). Together they connect the model scores to the data checks, stationarity diagnostic, and target normalization used in those runs.
+
 The P3 bias analysis also distinguishes a post hoc high-price interval, 2026-05-06–2026-06-18, from a pullback interval, 2026-06-22–2026-06-30, and compares training/evaluation price support. This is descriptive failure analysis, not an independently defined regime test. The final P5 rule assigns 36 of 39 test days to high volatility and 3 to pullback/rebound; such small, imbalanced subgroups do not establish broad regime stability.
 
-The one-year deep price model MAEs (LSTM 23.6100, Transformer 19.6389) and one-year fusion MAEs (static 14.6261, enhanced 12.1584) remain part of the study even though later configurations improve them. Historical scoring does not guarantee that the current default, dependencies, or refreshed market data reproduce these old values bit for bit.
+The one-year deep price model MAEs (LSTM 23.6100, Transformer 19.6389) and one-year fusion MAEs (static 14.6261, enhanced 12.1584) show where the comparison started. Later configurations reduce those errors, but also change the questions needed to interpret them. These scores belong to the recorded data and configurations; refreshed data or changed dependencies may produce different values.
 
-## Original scope that is partial or unimplemented
+## Questions the current experiments leave open
 
-| Requested or considered direction | Actual status and reason for distinction |
+| Direction | What remains to be tested or implemented |
 |---|---|
 | ACF/PACF-guided ARIMA and `auto_arima` | Replaced by ADF plus a bounded validation grid. No ACF/PACF analysis or automatic-order package is implemented. |
 | Real holiday/earnings effects in Prophet | No holiday/event table is provided. Weekly seasonality does not satisfy this capability. |
@@ -59,21 +61,21 @@ The one-year deep price model MAEs (LSTM 23.6100, Transformer 19.6389) and one-y
 | PCA/KPCA as reduced forecasting input | PCA diagnostics are implemented; neither PCA nor KPCA is evaluated as the default feature transformation for a forecasting model. |
 | LLM-based forecasting/explanation | No independent LLM predictor or live LLM analysis component is implemented. The numerical Transformer encoder and deterministic report generator do not fill that role. |
 | External bull/bear regimes, calendar events, shocks | No external labels or event study. Current up/down and heuristic scenario partitions are narrower proxies. |
-| Stacking, learned gating, clustering/HMM regimes, time-series foundation models | Considered alternatives. The implemented rule-based router keeps calibration inspectable on a small sample; these alternatives have no reported implementation comparison. |
+| Stacking, learned gating, clustering/HMM regimes, time-series foundation models | [Alternatives considered](../03_methods.md#alternatives-considered-for-fusion), with sources and design tradeoffs. The rule-based router keeps calibration inspectable on a small sample; these alternatives have no reported implementation comparison. |
 | Sparse/Top-K expert inference and serving | P5 reads a complete saved prediction matrix and can choose a model subset. It does not schedule only the needed models before inference, run an online service, guarantee an SLA, or measure a production caching architecture. |
 | Conditional covariance optimization and shrinkage routing | Mathematical proposals only; see [interpretive extensions](interpretive_extensions.md). |
 | Multi-stock, multi-window, multi-seed confirmation | Not completed. A single historical stock/window and fixed reported seed do not establish generality. |
 
-## Resource and engineering evidence
+## Reproduction, resources, and operating limits
 
-The original nonfunctional goals concerned repeatability, extension through common schemas, tests, explanation, local privacy boundaries, complete metrics, and meaningful figures. The public package preserves these responsibilities through one dependency declaration, executable phase entry points, a generated-data route, schema tests, labeled evidence, and linked documentation. Observed verification, rather than a capability checklist, determines which current claims are supported.
+Common data and prediction schemas allow the stages to run independently and the fusion to consume saved forecasts. One dependency declaration and executable entry points support reproduction; schema and alignment tests check that a new component respects the same inputs. The offline route stores data and results locally and requires no online account. Metrics and figures expose errors, model behavior, and runtime alongside the forecasts. [Validation](../../reports/validation.md) records the checks and end-to-end run that have actually been performed.
 
 Training/inference times and deep-model device/epoch/configuration records are available. Structural complexity and the potential roles of CPU/CUDA are discussed in [methods](../03_methods.md). There is no matched CPU/GPU benchmark, measured memory bound, production reliability study, live-data availability guarantee, latency target, security certification, or financial operating-cost estimate.
 
-Raw downloaded observations, company/personal work records, earlier repository history, and duplicate delivery packages are not public inputs. Public readers can run the synthetic workflow independently and may acquire their own permitted market input. Aggregate historical evidence remains distinguishable from regenerated data. Attribution and licensing cannot be inferred from which files happened to be present in the original workspace.
+The generated-data workflow can be run independently. Market-data experiments require a separately acquired input snapshot with its own dates and version, as described in [data](../../data/README.md). This separation makes it possible to test the computation without confusing generated observations with the historical NVDA results.
 
-## Multimodal proposal retained as design only
+## Could event information explain the remaining errors?
 
-The original future-work concept follows an information gap: daily prices omit potentially relevant events. Its proposed sequence is to add timestamped structured earnings/macroeconomic events, extract event features from text, test those features in the existing scenario-routing interface, and only then assess a limited set of other stocks. No stage in this sequence is implemented or empirically validated here.
+Daily prices omit potentially relevant events. A proposed extension would first add timestamped structured earnings and macroeconomic events, then extract event features from text, test them in the existing scenario-routing interface, and finally examine a limited set of other stocks. This remains a research direction: none of those experiments has been run.
 
 An eventual test would need information available by the forecast origin, explicit publication timestamps and revision handling, and a price-only control. A language model's extracted interpretation would be a noisy feature requiring evaluation, not verified market fact. More modalities can raise estimation cost and add no useful signal; the ideal information comparison in [the mathematical appendix](interpretive_extensions.md) does not guarantee an implemented model will improve.

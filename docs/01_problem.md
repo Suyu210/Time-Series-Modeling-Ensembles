@@ -1,10 +1,14 @@
-# The forecasting problem
+# What remains to predict after today's close?
 
-TSME studies how the choice of target, model assumptions, training history, and ensemble rule changes a stock-price forecast. Its setting is an applied internship study using daily NVIDIA (`NVDA`) market records. The practical output is a comparison that an analyst can inspect: a forecast, its error and directional behavior, the assumptions behind it, and the cost of producing it.
+A next-day price forecast begins with a strong piece of information: today's price. A smooth predicted curve can follow the market closely simply by staying near that known level. The harder question is whether a model learns anything useful about the change that has not happened yet.
 
-The central question is narrower than whether a model can draw a convincing price curve:
+TSME follows this question through six model families on daily NVIDIA (`NVDA`) records. The first price-target models underpredict the later high-price region. Extending the training history helps some methods but leaves that failure visible. Predicting a log return and reconstructing the next price from the latest close then reduces the deep models' price errors substantially. Yet a daily no-change forecast comes close to those improved scores. Each result changes what the next comparison needs to ask.
 
-> After accounting for the price already observed today, how much evidence is there that a model predicts tomorrow's unknown change, and does combining models improve that evidence?
+The resulting research question is:
+
+> How much predictive value remains after separating the known price level from tomorrow's unknown change—and can models with different errors contribute more together?
+
+For an analyst comparing forecasts, the useful output is more than a winning score: it is the size and direction of errors, the dates on which a method fails, the information it used, and the computation required to produce it.
 
 ## What makes this difficult
 
@@ -12,7 +16,7 @@ The information available in this study consists of daily prices and volume, plu
 
 Price levels also move across the training and evaluation periods. A model that learns historical price levels can underpredict a later high-price region. More history supplies more observations but also introduces older distributions. These are distinct effects: a larger sample does not necessarily provide a better description of the next period.
 
-Finally, a forecast has several possible uses. Squared price error, absolute price error, direction classification, and a trading rule reward different decisions. The project therefore reports them separately. A model is not declared successful by choosing whichever metric happens to favor it after evaluation.
+Finally, a forecast has several possible uses. Squared price error, absolute price error, direction classification, and a trading rule reward different decisions. The project reports them separately so that a reduction in price error can be examined alongside directional behavior and the consequences of taking a position.
 
 | Observation or constraint | Consequence for the study | Evidence needed |
 |---|---|---|
@@ -23,9 +27,9 @@ Finally, a forecast has several possible uses. Squared price error, absolute pri
 | Different models can make the same error | Ensemble diversity must concern joint errors, not model names | Static combination baseline and routing diagnostics |
 | A single stock provides a limited sample | Keep models small and interpret subgroup results cautiously | Sample counts, runtime, and explicit limits |
 
-The claims about information timing are requirements. The explanation that older price regimes cause a particular observed error is a hypothesis unless a controlled experiment isolates that cause.
+Information timing is a constraint on every experiment. Older price regimes offer a plausible explanation for some observed errors, but isolating that mechanism requires a controlled comparison.
 
-## Questions actually investigated
+## How the comparisons fit together
 
 1. **Model structure:** how do ARIMA, Prophet, Random Forest, XGBoost, LSTM, and a Transformer encoder behave on the recorded NVDA windows?
 2. **History length:** what changes when the requested history expands from one year to five years while the validation and test dates are retained?
@@ -33,15 +37,17 @@ The claims about information timing are requirements. The explanation that older
 4. **Combination:** how do inverse-validation-error weights and a scenario-dependent heuristic combine the six forecasts?
 5. **Interpretation:** do changes in price error also change bias, direction, subgroup behavior, simplified strategy returns, and computation time?
 
-The archive provides answers for particular configurations, not a fully controlled answer to every question. In particular, the statistical models forecast entire held-out blocks, while the tree and sequence models use newly observed history for daily one-step forecasts. The one-year and five-year data snapshots also differ at one common target date. These distinctions are part of the [evaluation design and limitations](04_evaluation.md), not details to hide behind a common result table.
+These comparisons expose both modeling choices and experimental-design choices. The statistical models forecast entire held-out blocks, whereas the tree and sequence models receive newly observed history for daily one-step forecasts. The one-year and five-year data snapshots also differ at one common target date. The [evaluation discussion](04_evaluation.md) explains how those differences limit what a shared result table can tell us.
 
 ## What the repository contributes
 
-The implemented work connects a versioned data contract to six standard model implementations, chronological model selection, a target transformation, two ensemble rules, and aggregate/diagnostic reporting. It preserves both the initial price-target results and the subsequent changes, including negative and small-increment findings. The public implementation also makes validation-only ensemble calibration the default and keeps the old test-informed profile path explicitly retrospective.
+The work connects a versioned data contract to six standard model implementations, chronological model selection, a target transformation, two ensemble rules, and aggregate and diagnostic reporting. Direct-price and log-return experiments sit alongside one-year and five-year comparisons, so that the effect of a changed target can be examined separately from a changed history. The results include unsuccessful variants and cases where the gain over a simple reference is small.
 
-The mathematical discussion in [the formulation](02_formulation.md) explains this work using conditional expectation, scale transformations, distribution shift, and joint error risk. Those are standard analytical tools and retrospective interpretations. This repository does not claim a new forecasting model, a new generalization theorem, or an implemented conditional-risk optimizer. The implementation scope also does not by itself establish sole personal authorship of every component.
+The [mathematical formulation](02_formulation.md) connects these observations to conditional expectation, scale transformations, distribution shift, and joint error risk. The contribution is an empirical comparison and an account of why its design choices matter. Standard models and identities provide the tools; the study does not introduce a new forecasting architecture or prove a generalization theorem. Conditional-risk minimization motivates the ensemble analysis, while the actual router uses explicit heuristic rules.
 
-The study supports method comparison and research review. It does not establish a deployable trading strategy, cross-stock generalization, or a causal explanation of market behavior. Operational trading, news/multimodal prediction, externally labeled bull/bear regimes, and a sparse expert-serving system remain outside the implemented evidence. Their original scope and status are retained in the [coverage appendix](appendix/coverage.md).
+The ensemble results also reveal an evaluation problem: the historical enhanced router used error summaries from the same test interval it was scored on. New runs calibrate from validation data by default; the test-informed path remains available to reconstruct those retrospective results. An untouched later market window is still needed to evaluate the resulting rule prospectively.
+
+The study supports method comparison and research review. Trading deployment, cross-stock generalization, and causal explanations of market behavior would require further evidence. News and multimodal inputs, external bull/bear labels, and sparse expert serving are open directions described in the [research scope](appendix/coverage.md).
 
 ## Reading route
 

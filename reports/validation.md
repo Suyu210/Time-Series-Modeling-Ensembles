@@ -1,56 +1,75 @@
-# Public-edition verification
+# Reproducibility record
 
-Verified on **2026-10-04**, package version **0.1.0**, Windows 11, Python 3.14.3. This record separates current executable checks from historical experiment evidence.
+Recorded on **2026-10-04**, package version **0.1.0**, Windows 11, Python 3.14.3. Historical NVDA results and the synthetic execution below are separate experiments.
 
 ## Executed checks
 
-| Check | Observed result | Meaning |
+| Check | Result | Coverage |
 |---|---|---|
-| Editable installation in a repository-local virtual environment | Passed | Package imports independently of the original work directory |
-| Focused data/fusion/report regression | 28 passed in 3.62 s | Changed contracts and behavior tested |
-| Complete regression | **44 passed in 17.81 s** | All original method test files retained; public-layout and new calibration/provenance checks included |
-| Offline P1–P6 run, `tiny` profile | **Passed in 22.7613 s** | Native ARIMA, Prophet, Random Forest, XGBoost, LSTM, Transformer, and two ensembles executed; no model fallback |
-| Output and report checks | 49 PNGs; nine HTML image references resolve | Data, predictions, metrics, reports, and static demo generated |
-| Historical arithmetic | 60 model/split MAE–MSE pairs agree within `2.28e-13` | Archived values are internally consistent with retained local predictions; no market model retraining |
-| Historical asset coverage | 45 tables + 55 figures; 100 manifest hashes match | All canonical result families retained, including failed/less successful configurations |
+| Editable package installation | Passed | Import and run from the repository environment |
+| Focused data/fusion/report regression | 28 passed in 3.62 s | Data contracts, calibration inputs, and reporting |
+| Complete regression | **44 passed in 17.81 s** | Data preparation, all model families, fusion, and reports |
+| Offline six-stage run, `tiny` profile | **22.7613 s** | Native ARIMA, Prophet, Random Forest, XGBoost, LSTM, Transformer, and two ensembles; no fallback |
+| Generated output checks | 49 PNGs; nine HTML image references resolve | Data, predictions, metrics, reports, and HTML demonstration |
+| Historical arithmetic | 60 model/split MAE–MSE pairs agree within `2.28e-13` | Recalculation from archived predictions; no market retraining |
+| Historical archive | 45 result tables and 55 figures | Both history lengths, price/return targets, and fusion variants |
 
-The focused/full test commands were run through the local environment with pytest. The full regression and final smoke commands were:
+The regression and synthetic run used:
 
 ```text
 .venv\Scripts\python.exe -m pytest -q
 .venv\Scripts\python.exe experiments/reproduce.py --profile tiny --run-id 20261004_tiny_04
 ```
 
-The environment reused available research packages via `python -m venv --system-site-packages .venv`, then installed this repository with `.venv\Scripts\python.exe -m pip install --no-deps --no-build-isolation -e .`. On another machine, install the complete dependency group with `python -m pip install -e ".[all]"` in an isolated environment. The [captured run manifest](tables/public_smoke_manifest.json) records effective parameters, exact package versions, model identities, per-phase wall times, and execution windows. The [tested source hashes](tables/tested_source_manifest.csv) identify code/test/configuration contents for this record.
+The environment reused installed scientific packages through `python -m venv --system-site-packages .venv`, followed by `.venv\Scripts\python.exe -m pip install --no-deps --no-build-isolation -e .`. For a new environment, install the full dependency group with `python -m pip install -e ".[all]"`.
 
-## What the synthetic run covers
+The [run manifest](tables/public_smoke_manifest.json) records effective parameters, exact package versions, model identities, phase wall times, and date windows. The [source manifest](tables/tested_source_manifest.csv) identifies the tested code, tests, and configuration.
 
-The generated symbol is **SYNTH**. The seed is `20261004`; P1 records `source=synthetic` and `raw_source=injected`. The generator provides 1,260 business-day observations; its last 252 observations form the short-history input. It does not model stock-exchange holidays.
+## Synthetic experiment
 
-| Input version | Training rows and dates | Validation | Test |
+The generated symbol is **SYNTH**. The seed is `20261004`; the recorded source is synthetic with an injected input frame. The generator provides 1,260 business-day observations, and the last 252 form the short-history input. It does not model exchange holidays.
+
+| Input | Training rows and dates | Validation | Test |
 |---|---|---|---|
 | Short history | 176; 2025-07-14–2026-03-16 | 37; 2026-03-17–2026-05-06 | 39; 2026-05-07–2026-06-30 |
-| Extended history | 1,184; 2021-09-01–2026-03-16 | Identical to short history | Identical to short history |
+| Extended history | 1,184; 2021-09-01–2026-03-16 | Same dates and rows | Same dates and rows |
 
-Both history variants run all six families; both deep-history arms use log-return targets. A third P4 run uses a price target on the same extended input. The tiny profile uses two epochs, small model/grid settings, CPU execution, and one PyTorch intra/inter-op thread. P5 uses `validation_only` profiles with the growth overlay disabled. The driver rejects fallback model identities and checks finite predictions, target/feature time alignment, and normalized weights. Network retrieval is disabled inside the driver.
+Both histories run all six model families, with log-return targets for the neural networks. A third neural-model run uses a price target on the same extended input. The tiny profile uses two epochs, small grids and networks, CPU execution, and one PyTorch intra/inter-op thread. Fusion uses validation-only model profiles with the growth overlay disabled. Network retrieval is disabled in the driver.
 
-The [synthetic metrics](tables/public_smoke_metrics.csv) and [persistence reference](tables/public_smoke_persistence.csv) are deliberately separate from the NVDA archive. On the extended synthetic test window, persistence MAE was **0.826644**, LSTM **0.883784**, Transformer **0.902176**, static fusion **0.890387**, and enhanced fusion **0.916196**. These undertrained configurations do not beat persistence on this metric. The run demonstrates functional integration only.
+| Extended synthetic test | MAE |
+|---|---:|
+| Unchanged price | 0.826644 |
+| LSTM | 0.883784 |
+| Transformer | 0.902176 |
+| Static fusion | 0.890387 |
+| Scenario fusion | 0.916196 |
 
-## Corrections made during preparation
+The undertrained configurations do not beat persistence here. This run checks the workflow; it is not evidence of financial forecasting accuracy. [Complete synthetic scores](tables/public_smoke_metrics.csv) and [persistence calculation](tables/public_smoke_persistence.csv).
 
-- Removed test-derived sample-comparison fields from the default P5 calibration path. A regression changes those fields and verifies unchanged safe profiles, routing weights, and predictions. Historical routing remains explicit and marked `test_informed`.
-- Removed the scenario-feature fallback that calibrated price percentiles on all available rows when training rows were absent. Such input now fails clearly.
-- Added explicit synthetic-source metadata, requiring an injected frame in synthetic mode. It cannot silently fall back to a network request.
-- Replaced private absolute reproduction instructions and fixed-result P6 claims with portable commands, actual generated metrics, and explicit protocol/calibration labels.
-- Reconciled the P2 metric schema in the reproduction driver by recomputing common bias/error columns from generated predictions and retaining original timing fields.
-- Adapted layout checks to the public research documents while preserving the internal phase modules and substantive tests.
+## What the regression protects
 
-An initial smoke attempt failed at the metric-schema mismatch; subsequent trial runs were superseded during the provenance correction. The final evidence above is from `20261004_tiny_04`; earlier run directories and logs remain local under ignored `outputs/` and were not substituted for the final result. Optional Plotly import produced a warning in Prophet; the required static figures and HTML output succeeded.
+- Synthetic input requires an injected frame and cannot fall back to network retrieval.
+- Predictions must be finite, feature dates must precede target dates, and ensemble weights must sum to one.
+- Changing test-derived sample-comparison fields leaves validation-only profiles, weights, and predictions unchanged. The retrospective mode remains explicitly labeled `test_informed`.
+- Scenario percentile calibration requires training rows; it cannot silently estimate those percentiles from the full sample.
+- Generated reports use the supplied metrics and identify the forecast protocol and calibration mode.
 
-## Artifact review and limits
+These checks cover specific implementation behavior. Hand-written routing heuristics still need independent evaluation on future market windows.
 
-All 55 historical figures were opened in review sheets; the new target-versus-persistence chart and key generated synthetic plots were also opened. Labels, axes, legends, data-version captions, and claim boundaries were checked. The original phase figure designs are retained; the gallery adds context about the mixed prediction protocols, target changes, and retrospective routing. Image metadata was removed from curated historical PNGs without changing their visible pixels.
+## Reading and redrawing the historical evidence
 
-The public-file review checks relative links, UTF-8 replacement characters, private absolute paths, common credential patterns, and unintended work-document formats. Raw market/prediction exports, personal/company work records, old delivery packages, local audit records, and original Git objects are excluded. This is a scoped publication review, not a security certification or a grant of rights.
+All 55 historical figures were visually reviewed, alongside the target/persistence summary and representative generated plots. The [figure gallery](historical_figures.md) supplies the snapshot and protocol context; the [table catalogue](historical_tables.md) links the numerical records. The [artifact manifest](tables/artifact_manifest.csv) records file hashes. Historical PNG metadata was removed without changing visible pixels.
 
-**Not executed:** the larger `full` profile, a new live-market download/retraining, a matched rolling-origin market benchmark, repeated seeds, future-window generalization, trading deployment, or GPU speed comparison. The source archive's historical claims remain subject to the limitations in [evaluation](../docs/04_evaluation.md). Local preparation does not complete licensing or personal/team attribution decisions.
+Four supplementary tables transcribe diagnostics that originally appeared in experiment reports: [ADF](tables/historical_adf_diagnostics.csv), [target scaling](tables/historical_target_scalers.csv), [data quality](tables/historical_data_quality.csv), and [feature warm-up](tables/historical_feature_warmup.csv). They describe the historical snapshots and are not new data checks or fitted results.
+
+The README's two summary figures can be regenerated entirely from the aggregate tables:
+
+```text
+python tools/plot_research_story.py --output-dir outputs/research_story
+```
+
+The earlier target-comparison figure can be regenerated with `python tools/plot_report.py`. Both scripts write beneath `outputs/` by default.
+
+## Remaining validation
+
+The larger `full` profile, live-market retraining, matched rolling-origin comparisons, repeated seeds, future-window generalization, trading execution, and controlled GPU speed comparisons have not been run. The optional Plotly import warning during Prophet execution did not prevent the required static figures or HTML report. [Evaluation](../docs/04_evaluation.md) explains what the historical comparisons can support.

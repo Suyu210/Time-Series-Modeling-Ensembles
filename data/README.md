@@ -1,18 +1,20 @@
-# Data and provenance
+# Data, dates, and prediction interfaces
 
-The public repository contains aggregate historical evidence and a generated-data reproduction path. It does not redistribute the original downloaded Yahoo Finance market records, their complete processed feature tables, or row-level historical prediction exports. The historical aggregate scores are preserved as observations of specific archived experiments; obtaining fresh market data does not guarantee those exact scores.
+The study uses two inputs: historical daily NVDA observations for model comparison, and a deterministic generated series for exercising the full workflow offline. This repository includes the historical aggregate tables and figures together with the generator. Downloaded market rows, complete processed feature tables, and row-level historical predictions are not included. A fresh market download is a new data version and may produce different scores.
 
 ## Offline functional reproduction
 
 The [experiment entry point](../experiments/README.md) generates a deterministic synthetic daily series locally and runs data preparation, statistical models, tree models, deep models, fusion, and reporting. The generator in [reproduce.py](../experiments/reproduce.py) uses default seed `20261004`, 1,260 weekday observations, and a 252-row recent-history subset of that same series. Prices are exponentials of cumulative drift, a sinusoidal component, and Gaussian shocks; synthetic OHLC and volume fields complete the contract. Dates end on 2026-06-30 and exclude weekends but do not apply exchange holidays. Symbol `SYNTH` and `SYNTHETIC_FUNCTIONAL_ONLY` labels distinguish it from NVDA. This tests information alignment, interfaces, metrics, and artifact production. The generator is not a model of realistic market microstructure or an empirical stock benchmark.
 
-Generated raw/processed data and predictions live under the run's ignored `outputs/` directory. They can be regenerated without the original project or an online account. The experiment instructions record the actual seed, sample size, configuration, environment, and observed run status.
+Generated raw/processed data and predictions live under the run's ignored `outputs/` directory. They can be regenerated without an online account. The experiment instructions record the seed, sample size, configuration, environment, and observed run status.
 
 ## Historical market input
 
-The original market experiments requested Yahoo Finance daily records for `NVDA` ending 2026-06-30. The baseline covers 2025-06-30–2026-06-30 (252 processed rows), and `nvda_5y_enhanced` covers 2021-07-01–2026-06-30 (1,254 processed rows). Their split dates and effective-sample caveats are in [evaluation](../docs/04_evaluation.md).
+The market experiments requested Yahoo Finance daily records for `NVDA` ending 2026-06-30. The baseline covers 2025-06-30–2026-06-30 (252 processed rows), and `nvda_5y_enhanced` covers 2021-07-01–2026-06-30 (1,254 processed rows). Their split dates and effective-sample caveats are in [evaluation](../docs/04_evaluation.md).
 
-The optional [Yahoo client](../src/stock_predictor/phase_01_data_preparation/data/yahoo.py) uses Python's standard-library HTTP client and the Yahoo chart endpoint; it does not require `yfinance`. It requests daily history including adjusted close, caches input locally, and interprets the requested end date inclusively. Endpoint availability and returned records can change. This source description does not grant redistribution rights or promise a supported commercial API.
+The [data-quality summary](../reports/tables/historical_data_quality.csv) records raw and processed counts, duplicate dates, and missing source fields. The [feature warm-up table](../reports/tables/historical_feature_warmup.csv) lists missing counts introduced by indicator history requirements. Keeping these checks separate matters: a complete raw price series can still yield fewer usable model inputs after indicators and windows are constructed.
+
+The optional [Yahoo client](../src/stock_predictor/phase_01_data_preparation/data/yahoo.py) uses Python's standard-library HTTP client and the Yahoo chart endpoint; it does not require `yfinance`. It requests daily history including adjusted close, caches input locally, and interprets the requested end date inclusively. Endpoint availability and returned records can change, so a run needs its own stored input and version identifier.
 
 The two historical snapshots have different close values at 2026-06-30: 197.48 in the one-year snapshot and 200.09 in the five-year snapshot. The cause is not established by the archive. Date equality is therefore insufficient for a strictly controlled comparison, and newly downloaded data must receive a new run/data version. No point-in-time corporate-action adjustment provenance has been established for the adjusted-close feature, so historical adjustment availability should not be presumed merely from the row date.
 
