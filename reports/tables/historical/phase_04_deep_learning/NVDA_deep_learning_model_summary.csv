@@ -1,0 +1,3 @@
+model_name,implementation,device,cuda_available,best_epoch,stopped_epoch,best_validation_loss_scaled,sequence_length,feature_count,selected_params_json,training_seconds,inference_seconds
+lstm,torch.nn.LSTM,cuda,True,3,23,2.5411009788513184,20,20,"{""batch_size"": 16, ""dropout"": 0.0, ""epochs"": 120, ""hidden_size"": 32, ""learning_rate"": 0.001, ""num_layers"": 1, ""patience"": 20}",1.051647199999934,0.001718399998935638
+transformer,torch.nn.TransformerEncoder,cuda,True,12,32,1.4381048679351807,20,20,"{""batch_size"": 16, ""d_model"": 32, ""dim_feedforward"": 64, ""dropout"": 0.1, ""epochs"": 120, ""learning_rate"": 0.001, ""nhead"": 4, ""num_layers"": 1, ""patience"": 20}",1.909273999999641,0.0026878000007855007

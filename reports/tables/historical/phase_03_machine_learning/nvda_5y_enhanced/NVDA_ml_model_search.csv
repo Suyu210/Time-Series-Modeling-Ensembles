@@ -1,0 +1,17 @@
+model_name,n_estimators,max_depth,min_samples_leaf,validation_mse,status,learning_rate
+random_forest,100,3.0,1.0,152.0236444902237,ok,
+random_forest,100,3.0,3.0,152.0236444902237,ok,
+random_forest,100,,1.0,46.75174183705766,ok,
+random_forest,100,,3.0,41.52783350765528,ok,
+random_forest,200,3.0,1.0,150.43605603862102,ok,
+random_forest,200,3.0,3.0,150.43605603862102,ok,
+random_forest,200,,1.0,45.87875339353196,ok,
+random_forest,200,,3.0,41.0598464146406,ok,
+xgboost,80,2.0,,375.92667667298394,ok,0.03
+xgboost,80,2.0,,52.20410710962084,ok,0.07
+xgboost,80,3.0,,254.52290165525656,ok,0.03
+xgboost,80,3.0,,58.97831844028108,ok,0.07
+xgboost,160,2.0,,66.8534208746702,ok,0.03
+xgboost,160,2.0,,43.15530741664679,ok,0.07
+xgboost,160,3.0,,56.54509197683323,ok,0.03
+xgboost,160,3.0,,52.501651017718956,ok,0.07

@@ -1,0 +1,7 @@
+dataset_version,split,rows,start_date,end_date
+nvda_1y_baseline,train,176,2025-06-30,2026-03-11
+nvda_1y_baseline,validation,37,2026-03-12,2026-05-04
+nvda_1y_baseline,test,39,2026-05-05,2026-06-30
+nvda_5y_enhanced,train,1178,2021-07-01,2026-03-11
+nvda_5y_enhanced,validation,37,2026-03-12,2026-05-04
+nvda_5y_enhanced,test,39,2026-05-05,2026-06-30

@@ -1,0 +1,2 @@
+model_name,split,rows,start_date,end_date,mae,mse,evidence
+unchanged_price,test,39,2026-05-05,2026-06-30,4.576666807517026,32.60541705418833,recomputed from archived observed previous close

@@ -1,0 +1,43 @@
+[project]
+name = "time-series-modeling-ensembles"
+version = "0.1.0"
+description = "Time-series forecasting, target transformations, and scenario-aware ensembles."
+requires-python = ">=3.10"
+dependencies = [
+  "numpy",
+  "pandas"
+]
+
+[project.optional-dependencies]
+data = [
+  "yfinance"
+]
+statistical = [
+  "statsmodels",
+  "prophet"
+]
+ml = [
+  "scikit-learn",
+  "xgboost"
+]
+deep = [
+  "torch"
+]
+visualization = [
+  "matplotlib"
+]
+dev = [
+  "pytest"
+]
+all = ["statsmodels", "prophet", "scikit-learn", "xgboost", "torch", "matplotlib", "pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

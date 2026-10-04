@@ -1,0 +1,289 @@
+{
+  "status": "passed",
+  "evidence_status": "SYNTHETIC_FUNCTIONAL_ONLY",
+  "profile": "tiny",
+  "seed": 20261004,
+  "run_id": "20261004_tiny_04",
+  "command": "python experiments/reproduce.py --profile tiny --run-id 20261004_tiny_04 --seed 20261004",
+  "python": "3.14.3",
+  "platform": "Windows-11-10.0.26220-SP0",
+  "logical_cpus": 22,
+  "device": "cpu",
+  "torch_threads": 1,
+  "dependencies": {
+    "numpy": "2.4.4",
+    "pandas": "3.0.3",
+    "scipy": "1.18.0",
+    "matplotlib": "3.10.9",
+    "statsmodels": "0.14.6",
+    "prophet": "1.3.0",
+    "scikit-learn": "1.9.0",
+    "xgboost": "3.3.0",
+    "torch": "2.12.1+cu130",
+    "pytest": "9.0.3"
+  },
+  "data": {
+    "kind": "synthetic",
+    "generator": "experiments/reproduce.py:synthetic_prices",
+    "baseline_rows": 252,
+    "enhanced_rows": 1260,
+    "calendar": "business_days_without_exchange_holidays",
+    "start": "2021-09-01",
+    "end": "2026-06-30"
+  },
+  "comparison_protocol": "mixed_block_and_rolling",
+  "profile_mode": "validation_only",
+  "growth_repricing_assumption": false,
+  "configurations": {
+    "baseline_1y/P1": {
+      "symbol": "SYNTH",
+      "source": "synthetic",
+      "start_date": "2025-07-14",
+      "end_date": "2026-06-30",
+      "lookback_days": 365,
+      "output_dir": "outputs\\public_smoke_20261004_tiny_04",
+      "train_ratio": 0.7,
+      "validation_ratio": 0.15,
+      "test_ratio": 0.15,
+      "refresh_cache": false,
+      "dataset_version": "baseline_1y",
+      "split_template_path": null
+    },
+    "baseline_1y/P2": {
+      "symbol": "SYNTH",
+      "processed_data_path": "outputs\\public_smoke_20261004_tiny_04\\data\\processed\\baseline_1y\\SYNTH_daily_features.csv",
+      "split_metadata_path": "outputs\\public_smoke_20261004_tiny_04\\data\\processed\\baseline_1y\\SYNTH_splits.json",
+      "output_dir": "outputs\\public_smoke_20261004_tiny_04",
+      "target_column": "close",
+      "arima_max_p": 1,
+      "arima_max_d": 1,
+      "arima_max_q": 0,
+      "run_prophet": true,
+      "dataset_version": "baseline_1y"
+    },
+    "baseline_1y/P3": {
+      "symbol": "SYNTH",
+      "processed_data_path": "outputs\\public_smoke_20261004_tiny_04\\data\\processed\\baseline_1y\\SYNTH_daily_features.csv",
+      "split_metadata_path": "outputs\\public_smoke_20261004_tiny_04\\data\\processed\\baseline_1y\\SYNTH_splits.json",
+      "output_dir": "outputs\\public_smoke_20261004_tiny_04",
+      "target_column": "close",
+      "random_state": 42,
+      "run_random_forest": true,
+      "run_xgboost": true,
+      "rf_n_estimators_options": [
+        12
+      ],
+      "rf_max_depth_options": [
+        3
+      ],
+      "rf_min_samples_leaf_options": [
+        2
+      ],
+      "xgb_n_estimators_options": [
+        12
+      ],
+      "xgb_max_depth_options": [
+        2
+      ],
+      "xgb_learning_rate_options": [
+        0.07
+      ],
+      "dataset_version": "baseline_1y"
+    },
+    "baseline_1y/P4_log_return": {
+      "symbol": "SYNTH",
+      "processed_data_path": "outputs\\public_smoke_20261004_tiny_04\\data\\processed\\baseline_1y\\SYNTH_daily_features.csv",
+      "split_metadata_path": "outputs\\public_smoke_20261004_tiny_04\\data\\processed\\baseline_1y\\SYNTH_splits.json",
+      "output_dir": "outputs\\public_smoke_20261004_tiny_04",
+      "target_column": "close",
+      "target_mode": "log_return",
+      "sequence_length": 12,
+      "random_state": 42,
+      "device": "cpu",
+      "epochs": 2,
+      "batch_size": 64,
+      "patience": 2,
+      "learning_rate": 0.001,
+      "run_lstm": true,
+      "run_transformer": true,
+      "lstm_hidden_size": 8,
+      "lstm_num_layers": 1,
+      "lstm_dropout": 0.0,
+      "transformer_d_model": 8,
+      "transformer_nhead": 2,
+      "transformer_num_layers": 1,
+      "transformer_dim_feedforward": 16,
+      "transformer_dropout": 0.1,
+      "dataset_version": "baseline_1y"
+    },
+    "enhanced_5y/P1": {
+      "symbol": "SYNTH",
+      "source": "synthetic",
+      "start_date": "2021-09-01",
+      "end_date": "2026-06-30",
+      "lookback_days": 365,
+      "output_dir": "outputs\\public_smoke_20261004_tiny_04",
+      "train_ratio": 0.7,
+      "validation_ratio": 0.15,
+      "test_ratio": 0.15,
+      "refresh_cache": false,
+      "dataset_version": "enhanced_5y",
+      "split_template_path": "outputs\\public_smoke_20261004_tiny_04\\data\\processed\\baseline_1y\\SYNTH_splits.json"
+    },
+    "enhanced_5y/P2": {
+      "symbol": "SYNTH",
+      "processed_data_path": "outputs\\public_smoke_20261004_tiny_04\\data\\processed\\enhanced_5y\\SYNTH_daily_features.csv",
+      "split_metadata_path": "outputs\\public_smoke_20261004_tiny_04\\data\\processed\\enhanced_5y\\SYNTH_splits.json",
+      "output_dir": "outputs\\public_smoke_20261004_tiny_04",
+      "target_column": "close",
+      "arima_max_p": 1,
+      "arima_max_d": 1,
+      "arima_max_q": 0,
+      "run_prophet": true,
+      "dataset_version": "enhanced_5y"
+    },
+    "enhanced_5y/P3": {
+      "symbol": "SYNTH",
+      "processed_data_path": "outputs\\public_smoke_20261004_tiny_04\\data\\processed\\enhanced_5y\\SYNTH_daily_features.csv",
+      "split_metadata_path": "outputs\\public_smoke_20261004_tiny_04\\data\\processed\\enhanced_5y\\SYNTH_splits.json",
+      "output_dir": "outputs\\public_smoke_20261004_tiny_04",
+      "target_column": "close",
+      "random_state": 42,
+      "run_random_forest": true,
+      "run_xgboost": true,
+      "rf_n_estimators_options": [
+        12
+      ],
+      "rf_max_depth_options": [
+        3
+      ],
+      "rf_min_samples_leaf_options": [
+        2
+      ],
+      "xgb_n_estimators_options": [
+        12
+      ],
+      "xgb_max_depth_options": [
+        2
+      ],
+      "xgb_learning_rate_options": [
+        0.07
+      ],
+      "dataset_version": "enhanced_5y"
+    },
+    "enhanced_5y/P4_log_return": {
+      "symbol": "SYNTH",
+      "processed_data_path": "outputs\\public_smoke_20261004_tiny_04\\data\\processed\\enhanced_5y\\SYNTH_daily_features.csv",
+      "split_metadata_path": "outputs\\public_smoke_20261004_tiny_04\\data\\processed\\enhanced_5y\\SYNTH_splits.json",
+      "output_dir": "outputs\\public_smoke_20261004_tiny_04",
+      "target_column": "close",
+      "target_mode": "log_return",
+      "sequence_length": 12,
+      "random_state": 42,
+      "device": "cpu",
+      "epochs": 2,
+      "batch_size": 64,
+      "patience": 2,
+      "learning_rate": 0.001,
+      "run_lstm": true,
+      "run_transformer": true,
+      "lstm_hidden_size": 8,
+      "lstm_num_layers": 1,
+      "lstm_dropout": 0.0,
+      "transformer_d_model": 8,
+      "transformer_nhead": 2,
+      "transformer_num_layers": 1,
+      "transformer_dim_feedforward": 16,
+      "transformer_dropout": 0.1,
+      "dataset_version": "enhanced_5y"
+    },
+    "enhanced_5y/P4_price": {
+      "symbol": "SYNTH",
+      "processed_data_path": "outputs\\public_smoke_20261004_tiny_04\\data\\processed\\enhanced_5y\\SYNTH_daily_features.csv",
+      "split_metadata_path": "outputs\\public_smoke_20261004_tiny_04\\data\\processed\\enhanced_5y\\SYNTH_splits.json",
+      "output_dir": "outputs\\public_smoke_20261004_tiny_04",
+      "target_column": "close",
+      "target_mode": "price",
+      "sequence_length": 12,
+      "random_state": 42,
+      "device": "cpu",
+      "epochs": 2,
+      "batch_size": 64,
+      "patience": 2,
+      "learning_rate": 0.001,
+      "run_lstm": true,
+      "run_transformer": true,
+      "lstm_hidden_size": 8,
+      "lstm_num_layers": 1,
+      "lstm_dropout": 0.0,
+      "transformer_d_model": 8,
+      "transformer_nhead": 2,
+      "transformer_num_layers": 1,
+      "transformer_dim_feedforward": 16,
+      "transformer_dropout": 0.1,
+      "dataset_version": "enhanced_5y_price"
+    },
+    "enhanced_5y/P5": {
+      "symbol": "SYNTH",
+      "output_dir": "outputs\\public_smoke_20261004_tiny_04",
+      "processed_data_path": null,
+      "dataset_version": "enhanced_5y",
+      "model_subset": [
+        "arima",
+        "prophet",
+        "random_forest",
+        "xgboost",
+        "lstm",
+        "transformer"
+      ],
+      "anchor_model": "prophet",
+      "run_mode": "research_evaluation",
+      "use_existing_predictions": true,
+      "regenerate_missing": false,
+      "growth_repricing_assumption": false,
+      "profile_mode": "validation_only"
+    },
+    "enhanced_5y/P6": {
+      "symbol": "SYNTH",
+      "dataset_version": "enhanced_5y",
+      "output_dir": "outputs\\public_smoke_20261004_tiny_04"
+    }
+  },
+  "timings_seconds": {
+    "baseline_1y/P1": 0.0287,
+    "baseline_1y/P2": 3.1813,
+    "baseline_1y/P3": 3.4661,
+    "baseline_1y/P4_log_return": 3.8551,
+    "enhanced_5y/P1": 0.057,
+    "enhanced_5y/P2": 1.7352,
+    "enhanced_5y/P3": 1.2889,
+    "enhanced_5y/P4_log_return": 2.6718,
+    "enhanced_5y/P4_price": 2.4373,
+    "enhanced_5y/P5": 2.4199,
+    "enhanced_5y/P6": 0.0224
+  },
+  "evaluation_windows": {
+    "test": {
+      "start": "2026-05-07",
+      "end": "2026-06-30",
+      "dates": 39
+    },
+    "validation": {
+      "start": "2026-03-17",
+      "end": "2026-05-06",
+      "dates": 37
+    }
+  },
+  "verified_models": [
+    "arima",
+    "baseline_fusion",
+    "enhanced_fusion",
+    "lstm",
+    "prophet",
+    "random_forest",
+    "transformer",
+    "xgboost"
+  ],
+  "figures_generated": 49,
+  "total_elapsed_seconds": 22.7613
+}

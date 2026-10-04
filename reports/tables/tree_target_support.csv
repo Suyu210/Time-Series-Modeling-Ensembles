@@ -1,0 +1,4 @@
+split,supervised_rows,target_close_min_rounded,target_close_max_rounded,target_close_mean_rounded
+train,142,167.02,207.04,183.87
+validation,37,165.17,216.61,188.22
+test,39,192.53,235.74,211.51
